@@ -68,6 +68,12 @@
       color: #fde047;
       border-color: rgba(251, 191, 36, 0.5);
     }
+    .rank-badge.mythic {
+      background: linear-gradient(90deg, rgba(244,114,182,0.28), rgba(250,204,21,0.28), rgba(56,189,248,0.28));
+      color: #ffffff;
+      border-color: rgba(253, 224, 71, 0.75);
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.35);
+    }
 
     .gem-icon {
       font-size: 4.4rem;
@@ -232,8 +238,9 @@
     .footer-links {
       margin-top: 10px;
       display: flex;
+      flex-wrap: wrap;
       justify-content: center;
-      gap: 16px;
+      gap: 12px;
     }
     .sub-link {
       background: transparent;
@@ -243,6 +250,9 @@
       cursor: pointer;
       text-decoration: underline;
       padding: 4px;
+    }
+    .sub-link.debug {
+      color: #38bdf8;
     }
     .sub-link.danger {
       color: #94a3b8;
@@ -263,7 +273,7 @@
   <div id="total-mins" class="total-mins">累計勉強: 0時間 0分（1分 = 💎10）</div>
 
   <div class="rank-progress-wrap">
-    <div id="rank-next-text" class="rank-next-text">次の進化（サファイア）まであと 1,000 💎</div>
+    <div id="rank-next-text" class="rank-next-text">次の進化（輝くサファイア）まであと 1,000 💎</div>
     <div class="rank-bar-bg">
       <div id="rank-bar-fill" class="rank-bar-fill"></div>
     </div>
@@ -290,7 +300,8 @@
 
   <div id="toast" class="toast"></div>
   <div class="footer-links">
-    <button type="button" id="btn-test-notify" class="sub-link">🔔 終了音・バイブ確認</button>
+    <button type="button" id="btn-test-notify" class="sub-link">🔔 音・バイブ確認</button>
+    <button type="button" id="btn-debug-rank" class="sub-link debug">🧪 1ランク進める(デバッグ)</button>
     <button type="button" id="btn-reset-gems" class="sub-link danger">🗑️ ダイヤリセット</button>
   </div>
 </div>
@@ -300,10 +311,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const RATE = 10; // 1分 = 10ダイヤ
 
   const RANKS = [
-    { minGems: 0,     icon: '🪨', name: '勉強の原石',         glow: 'rgba(148, 163, 184, 0.35)', isLegend: false },
-    { minGems: 1000,  icon: '🔮', name: '輝くサファイア',     glow: 'rgba(56, 189, 248, 0.55)',  isLegend: false },
-    { minGems: 5000,  icon: '💎', name: '純白のダイヤモンド', glow: 'rgba(125, 211, 252, 0.75)', isLegend: false },
-    { minGems: 20000, icon: '👑', name: '伝説の王冠',         glow: 'rgba(250, 204, 21, 0.75)',  isLegend: true }
+    { minGems: 0,      icon: '🪨', name: '勉強の原石',         glow: 'rgba(148, 163, 184, 0.35)', tier: 'normal' },
+    { minGems: 1000,   icon: '🔮', name: '輝くサファイア',     glow: 'rgba(56, 189, 248, 0.55)',  tier: 'normal' },
+    { minGems: 5000,   icon: '💎', name: '純白のダイヤモンド', glow: 'rgba(125, 211, 252, 0.75)', tier: 'normal' },
+    { minGems: 20000,  icon: '👑', name: '伝説の王冠',         glow: 'rgba(250, 204, 21, 0.75)',  tier: 'legend' },
+    { minGems: 50000,  icon: '🐉', name: '聖域の守護竜',       glow: 'rgba(52, 211, 153, 0.8)',   tier: 'legend' },
+    { minGems: 100000, icon: '🌌', name: '銀河の創造主',       glow: 'rgba(192, 132, 252, 0.85)', tier: 'mythic' },
+    { minGems: 300000, icon: '☀️', name: '永遠の太陽神',       glow: 'rgba(253, 224, 71, 0.95)',  tier: 'mythic' }
   ];
 
   let totalStudiedMins = 0;
@@ -468,6 +482,24 @@ document.addEventListener('DOMContentLoaded', () => {
     toastTimer = setTimeout(() => { toastEl.textContent = ''; }, 2500);
   });
 
+  // --- デバッグ用：1ランク進める ---
+  document.getElementById('btn-debug-rank').addEventListener('click', () => {
+    const currentGems = totalStudiedMins * RATE;
+    const currentIdx = getRankIndex(currentGems);
+    const nextRank = RANKS[currentIdx + 1];
+
+    if (!nextRank) {
+      clearTimeout(toastTimer);
+      toastEl.textContent = '☀️ すでに最高ランク（永遠の太陽神）に到達しています！';
+      toastTimer = setTimeout(() => { toastEl.textContent = ''; }, 3000);
+      return;
+    }
+
+    const neededGems = nextRank.minGems - currentGems;
+    const neededMins = Math.ceil(neededGems / RATE);
+    rewardGems(neededMins);
+  });
+
   // --- ダイヤリセット（確認つき） ---
   document.getElementById('btn-reset-gems').addEventListener('click', () => {
     const currentGems = totalStudiedMins * RATE;
@@ -517,7 +549,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const nextRank = RANKS[rankIdx + 1];
 
     rankBadgeEl.textContent = `ランク${rankIdx + 1}：${currentRank.name}`;
-    rankBadgeEl.classList.toggle('legend', currentRank.isLegend);
+    rankBadgeEl.classList.toggle('legend', currentRank.tier === 'legend');
+    rankBadgeEl.classList.toggle('mythic', currentRank.tier === 'mythic');
     gemIconEl.textContent = currentRank.icon;
     gemIconEl.style.filter = `drop-shadow(0 0 20px ${currentRank.glow})`;
 
@@ -528,7 +561,7 @@ document.addEventListener('DOMContentLoaded', () => {
       rankNextTextEl.textContent = `次の進化（${nextRank.name}）まであと ${remain.toLocaleString('ja-JP')} 💎`;
       rankBarFillEl.style.width = `${progress}%`;
     } else {
-      rankNextTextEl.textContent = '✨ 最高ランク到達！伝説の領域です';
+      rankNextTextEl.textContent = '☀️ 最高ランク到達！永遠の太陽神の領域です';
       rankBarFillEl.style.width = '100%';
     }
   }
