@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>💎 勉強ダイヤ</title>
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0f172a">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f172a'/%3E%3Ctext x='50' y='70' font-size='60' text-anchor='middle'%3E💎%3C/text%3E%3C/svg%3E">
+  <link rel="manifest" href="manifest.json">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --accent: #38bdf8;
+      --text: #f8fafc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 15px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      align-items: center;
+    }
+    .container {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border-radius: 24px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+      border: 1px solid #334155;
+    }
+    .gem-icon {
+      font-size: 5rem;
+      margin: 5px 0;
+      filter: drop-shadow(0 0 20px rgba(56, 189, 248, 0.45));
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .gem-icon.pop {
+      transform: scale(1.25);
+    }
+    .gem-count {
+      font-size: 3rem;
+      font-weight: 900;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      margin: 5px 0;
+    }
+    .total-mins {
+      font-size: 0.9rem;
+      color: #94a3b8;
+      margin-bottom: 24px;
+    }
+
+    /* クイック記録ボタン */
+    .label {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      margin-bottom: 10px;
+      font-weight: bold;
+    }
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .btn-quick {
+      background: #0284c7;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 6px;
+      font-size: 0.95rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-quick:active {
+      transform: scale(0.95);
+      background: #0369a1;
+    }
+    .btn-quick span {
+      display: block;
+      font-size: 0.75rem;
+      color: #bae6fd;
+      margin-top: 3px;
+    }
+
+    /* 自由入力 */
+    .custom-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    input[type="number"] {
+      flex: 1;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: white;
+      font-size: 1rem;
+      text-align: center;
+    }
+    .btn-add {
+      background: #10b981;
+      color: #0f172a;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-weight: 900;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .btn-add:active { transform: scale(0.95); }
+
+    .toast {
+      height: 24px;
+      margin-top: 14px;
+      font-size: 0.9rem;
+      font-weight: bold;
+      color: #38bdf8;
+    }
+    .undo-btn {
+      margin-top: 18px;
+      background: transparent;
+      border: none;
+      color: #64748b;
+      font-size: 0.75rem;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div id="gem-icon" class="gem-icon">💎</div>
+  <div id="gem-count" class="gem-count">0</div>
+  <div id="total-mins" class="total-mins">累計勉強時間: 0時間 0分（1分 = 💎10）</div>
+
+  <div class="label">勉強した時間を押して💎を受け取る</div>
+  <div class="quick-grid">
+    <button class="btn-quick" data-mins="15">15分<span>+150 💎</span></button>
+    <button class="btn-quick" data-mins="25">25分<span>+250 💎</span></button>
+    <button class="btn-quick" data-mins="50">50分<span>+500 💎</span></button>
+  </div>
+
+  <div class="custom-row">
+    <input type="number" id="custom-mins" placeholder="好きな分数（例: 40）" min="1" max="600">
+    <button id="btn-custom" class="btn-add">💎受取</button>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <button id="btn-undo" class="undo-btn">直前の記録を1回取り消す</button>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const RATE = 10; // 1分あたり10ダイヤ
+  let history = [];
+
+  try {
+    history = JSON.parse(localStorage.getItem('study_gem_only')) || [];
+  } catch (e) {}
+
+  const gemCountEl = document.getElementById('gem-count');
+  const totalMinsEl = document.getElementById('total-mins');
+  const gemIconEl = document.getElementById('gem-icon');
+  const toastEl = document.getElementById('toast');
+  let toastTimer = null;
+
+  function save() {
+    try { localStorage.setItem('study_gem_only', JSON.stringify(history)); } catch (e) {}
+  }
+
+  function updateUI() {
+    const totalMins = history.reduce((sum, m) => sum + m, 0);
+    const totalGems = totalMins * RATE;
+    const h = Math.floor(totalMins / 60);
+    const m = totalMins % 60;
+
+    gemCountEl.textContent = totalGems.toLocaleString('ja-JP');
+    totalMinsEl.textContent = `累計勉強時間: ${h}時間 ${m}分（1分 = 💎${RATE}）`;
+  }
+
+  function addStudy(mins) {
+    if (!mins || mins < 1) return;
+    history.push(mins);
+    save();
+    updateUI();
+
+    gemIconEl.classList.add('pop');
+    setTimeout(() => gemIconEl.classList.remove('pop'), 250);
+
+    clearTimeout(toastTimer);
+    toastEl.textContent = `✨ ${mins}分の勉強で 💎+${(mins * RATE).toLocaleString('ja-JP')} 獲得！`;
+    toastTimer = setTimeout(() => { toastEl.textContent = ''; }, 3000);
+  }
+
+  document.querySelectorAll('.btn-quick').forEach(btn => {
+    btn.addEventListener('click', () => {
+      addStudy(parseInt(btn.getAttribute('data-mins')));
+    });
+  });
+
+  document.getElementById('btn-custom').addEventListener('click', () => {
+    const input = document.getElementById('custom-mins');
+    const mins = parseInt(input.value);
+    if (!mins || mins < 1) return;
+    addStudy(mins);
+    input.value = '';
+  });
+
+  document.getElementById('btn-undo').addEventListener('click', () => {
+    if (history.length === 0) return;
+    const last = history[history.length - 1];
+    if (confirm(`直前の「${last}分（💎${last * RATE}）」を取り消しますか？`)) {
+      history.pop();
+      save();
+      updateUI();
+      toastEl.textContent = '直前の記録を取り消しました';
+    }
+  });
+
+  updateUI();
+});
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
+</script>
+</body>
+</html>
