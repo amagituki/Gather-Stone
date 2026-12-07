@@ -3,23 +3,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>💎 勉強ダイヤ</title>
+  <title>💎 勉強ダイヤ - Ranked</title>
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="theme-color" content="#0f172a">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f172a'/%3E%3Ctext x='50' y='70' font-size='60' text-anchor='middle'%3E💎%3C/text%3E%3C/svg%3E">
+  <meta name="theme-color" content="#091428">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23091428'/%3E%3Ctext x='50' y='70' font-size='60' text-anchor='middle'%3E💎%3C/text%3E%3C/svg%3E">
   <link rel="manifest" href="manifest.json">
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --accent: #38bdf8;
-      --text: #f8fafc;
+      --bg: #091428;
+      --card: #0a192f;
+      --border: #1e3a5f;
+      --gold: #c8aa6e;
+      --accent: #0ac8b9;
+      --text: #f0e6d2;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       padding: 20px 15px;
-      background: var(--bg);
+      background: radial-gradient(circle at top, #112240 0%, #091428 100%);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       display: flex;
@@ -41,117 +43,129 @@
       width: 100%;
       max-width: 420px;
       background: var(--card);
-      border-radius: 24px;
+      border-radius: 22px;
       padding: 24px 20px;
       text-align: center;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.4);
-      border: 1px solid #334155;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.65);
+      border: 1px solid var(--gold);
       position: relative;
       z-index: 1;
     }
 
-    /* ランクバッジ */
-    .rank-badge {
+    /* ティア＆ディビジョン表示 */
+    .tier-badge {
       display: inline-block;
-      background: rgba(56, 189, 248, 0.15);
-      color: #7dd3fc;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      font-size: 0.8rem;
-      font-weight: bold;
-      padding: 4px 14px;
+      background: rgba(200, 170, 110, 0.14);
+      color: #f0e6d2;
+      border: 1px solid var(--gold);
+      font-size: 0.85rem;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      padding: 4px 16px;
       border-radius: 999px;
       margin-bottom: 6px;
       transition: all 0.3s ease;
     }
-    .rank-badge.legend {
-      background: rgba(251, 191, 36, 0.2);
-      color: #fde047;
-      border-color: rgba(251, 191, 36, 0.5);
-    }
-    .rank-badge.mythic {
-      background: linear-gradient(90deg, rgba(244,114,182,0.28), rgba(250,204,21,0.28), rgba(56,189,248,0.28));
+    .tier-badge.apex {
+      background: linear-gradient(90deg, rgba(10,200,185,0.25), rgba(200,170,110,0.3), rgba(244,63,94,0.25));
+      border-color: #fde047;
       color: #ffffff;
-      border-color: rgba(253, 224, 71, 0.75);
-      box-shadow: 0 0 12px rgba(250, 204, 21, 0.35);
+      box-shadow: 0 0 14px rgba(200, 170, 110, 0.4);
     }
 
     .gem-icon {
-      font-size: 4.4rem;
+      font-size: 4.3rem;
       margin: 2px 0;
-      filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.4));
       transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.35s ease;
     }
     .gem-icon.pop {
-      transform: scale(1.28);
+      transform: scale(1.24);
     }
     .gem-icon.evolve {
-      animation: evolveSpin 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+      animation: evolveSpin 0.85s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
     @keyframes evolveSpin {
       0% { transform: scale(0.6) rotate(-20deg); filter: brightness(2); }
-      50% { transform: scale(1.45) rotate(10deg); filter: brightness(1.6) drop-shadow(0 0 30px #fde047); }
+      50% { transform: scale(1.45) rotate(10deg); filter: brightness(1.7) drop-shadow(0 0 28px #fde047); }
       100% { transform: scale(1) rotate(0deg); }
     }
 
-    .gem-count {
-      font-size: 2.7rem;
+    /* LP表示 */
+    .lp-display {
+      font-size: 2.1rem;
       font-weight: 900;
-      color: var(--accent);
+      color: #ffffff;
       font-variant-numeric: tabular-nums;
       margin: 2px 0;
+      text-shadow: 0 0 12px rgba(10, 200, 185, 0.4);
     }
-    .total-mins {
-      font-size: 0.8rem;
-      color: #94a3b8;
-      margin-bottom: 10px;
+    .lp-display span {
+      font-size: 1.1rem;
+      color: var(--gold);
+      margin-left: 4px;
     }
 
-    /* 次ランク進行バー */
-    .rank-progress-wrap {
-      margin: 0 auto 16px;
-      max-width: 280px;
+    /* LPプログレスバー */
+    .lp-progress-wrap {
+      margin: 6px auto 12px;
+      max-width: 290px;
     }
-    .rank-next-text {
+    .lp-next-text {
       font-size: 0.75rem;
-      color: #94a3b8;
-      margin-bottom: 4px;
+      color: #a09b8c;
+      margin-bottom: 5px;
     }
-    .rank-bar-bg {
-      height: 6px;
-      background: #0f172a;
+    .lp-bar-bg {
+      height: 8px;
+      background: #040b14;
+      border: 1px solid #1e3a5f;
       border-radius: 999px;
       overflow: hidden;
     }
-    .rank-bar-fill {
+    .lp-bar-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, #0284c7, #38bdf8);
+      background: linear-gradient(90deg, #0397ab, #0ac8b9);
       border-radius: 999px;
       transition: width 0.4s ease;
     }
 
+    /* 累計ダイヤ＆勉強時間サブ表示 */
+    .stats-sub {
+      font-size: 0.78rem;
+      color: #94a3b8;
+      margin-bottom: 14px;
+      background: rgba(9, 20, 40, 0.7);
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid #1e3a5f;
+    }
+    .stats-sub strong {
+      color: #38bdf8;
+    }
+
     /* タイマー表示 */
     .timer-box {
-      background: #0f172a;
-      border: 1px solid #334155;
-      border-radius: 18px;
-      padding: 15px;
+      background: #060e1a;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
       margin-bottom: 14px;
     }
     .timer-display {
-      font-size: 3.5rem;
+      font-size: 3.4rem;
       font-weight: 900;
-      color: #f8fafc;
+      color: #f0e6d2;
       font-variant-numeric: tabular-nums;
       letter-spacing: 2px;
       margin: 2px 0;
     }
     .timer-display.running {
-      color: #38bdf8;
+      color: #0ac8b9;
     }
     .reward-preview {
-      font-size: 0.85rem;
-      color: #7dd3fc;
+      font-size: 0.82rem;
+      color: var(--gold);
       font-weight: bold;
     }
 
@@ -163,9 +177,9 @@
     }
     .btn-preset {
       flex: 1;
-      background: #334155;
-      color: #e2e8f0;
-      border: none;
+      background: #172a45;
+      color: #cbd5e1;
+      border: 1px solid #233554;
       border-radius: 10px;
       padding: 10px 4px;
       font-size: 0.9rem;
@@ -173,8 +187,9 @@
       cursor: pointer;
     }
     .btn-preset.active {
-      background: #0284c7;
-      color: white;
+      background: #0397ab;
+      border-color: #0ac8b9;
+      color: #ffffff;
     }
     .btn-preset:disabled {
       opacity: 0.4;
@@ -182,9 +197,9 @@
     }
     .custom-min-input {
       width: 72px;
-      background: #0f172a;
-      color: white;
-      border: 1px solid #475569;
+      background: #060e1a;
+      color: #f0e6d2;
+      border: 1px solid var(--border);
       border-radius: 10px;
       text-align: center;
       font-size: 0.95rem;
@@ -210,12 +225,12 @@
       opacity: 0.35;
       cursor: not-allowed;
     }
-    .btn-start { background: #10b981; color: #0f172a; }
-    .btn-pause { background: #f59e0b; color: #0f172a; }
-    .btn-reset { background: #475569; color: #f8fafc; flex: 0.6; }
+    .btn-start { background: #0ac8b9; color: #091428; }
+    .btn-pause { background: #c8aa6e; color: #091428; }
+    .btn-reset { background: #334155; color: #f0e6d2; flex: 0.6; }
     .btn-finish {
       width: 100%;
-      background: #0284c7;
+      background: #0397ab;
       color: white;
       border: none;
       border-radius: 10px;
@@ -233,7 +248,7 @@
       margin-top: 12px;
       font-size: 0.85rem;
       font-weight: bold;
-      color: #38bdf8;
+      color: #0ac8b9;
     }
     .footer-links {
       margin-top: 10px;
@@ -252,7 +267,7 @@
       padding: 4px;
     }
     .sub-link.debug {
-      color: #38bdf8;
+      color: #0ac8b9;
     }
     .sub-link.danger {
       color: #94a3b8;
@@ -267,21 +282,24 @@
 <canvas id="confetti-canvas"></canvas>
 
 <div class="container">
-  <div id="rank-badge" class="rank-badge">ランク1：勉強の原石</div>
-  <div id="gem-icon" class="gem-icon">🪨</div>
-  <div id="gem-count" class="gem-count">0</div>
-  <div id="total-mins" class="total-mins">累計勉強: 0時間 0分（1分 = 💎10）</div>
+  <div id="tier-badge" class="tier-badge">アイアン Ⅳ</div>
+  <div id="gem-icon" class="gem-icon">⚙️</div>
+  <div id="lp-display" class="lp-display">0<span>LP</span></div>
 
-  <div class="rank-progress-wrap">
-    <div id="rank-next-text" class="rank-next-text">次の進化（輝くサファイア）まであと 1,000 💎</div>
-    <div class="rank-bar-bg">
-      <div id="rank-bar-fill" class="rank-bar-fill"></div>
+  <div class="lp-progress-wrap">
+    <div id="lp-next-text" class="lp-next-text">アイアン Ⅲ 昇格まであと 100 LP</div>
+    <div class="lp-bar-bg">
+      <div id="lp-bar-fill" class="lp-bar-fill"></div>
     </div>
+  </div>
+
+  <div id="stats-sub" class="stats-sub">
+    累計: <strong>💎 0</strong> ／ 勉強時間: 0時間 0分
   </div>
 
   <div class="timer-box">
     <div id="timer-display" class="timer-display">25:00</div>
-    <div id="reward-preview" class="reward-preview">完了で 💎+250 獲得</div>
+    <div id="reward-preview" class="reward-preview">完了で +25 LP（💎+250）獲得</div>
   </div>
 
   <div class="preset-row">
@@ -296,29 +314,37 @@
     <button type="button" id="btn-pause" class="btn-ctrl btn-pause" disabled>⏸ 停止</button>
     <button type="button" id="btn-reset" class="btn-ctrl btn-reset">リセット</button>
   </div>
-  <button type="button" id="btn-finish" class="btn-finish" disabled>💎 ここまでの分だけ受け取って終了</button>
+  <button type="button" id="btn-finish" class="btn-finish" disabled>💎 ここまでのLP・ダイヤを受け取って終了</button>
 
   <div id="toast" class="toast"></div>
   <div class="footer-links">
     <button type="button" id="btn-test-notify" class="sub-link">🔔 音・バイブ確認</button>
-    <button type="button" id="btn-debug-rank" class="sub-link debug">🧪 1ランク進める(デバッグ)</button>
-    <button type="button" id="btn-reset-gems" class="sub-link danger">🗑️ ダイヤリセット</button>
+    <button type="button" id="btn-debug-rank" class="sub-link debug">🧪 次の昇格へ(デバッグ)</button>
+    <button type="button" id="btn-reset-gems" class="sub-link danger">🗑️ リセット</button>
   </div>
 </div>
 
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-  const RATE = 10; // 1分 = 10ダイヤ
+  const GEM_RATE = 10; // 1分 = 10💎
+  const LP_RATE = 1;   // 1分 = 1 LP（100分で100LP = 1ディビジョン昇格）
 
-  const RANKS = [
-    { minGems: 0,      icon: '🪨', name: '勉強の原石',         glow: 'rgba(148, 163, 184, 0.35)', tier: 'normal' },
-    { minGems: 1000,   icon: '🔮', name: '輝くサファイア',     glow: 'rgba(56, 189, 248, 0.55)',  tier: 'normal' },
-    { minGems: 5000,   icon: '💎', name: '純白のダイヤモンド', glow: 'rgba(125, 211, 252, 0.75)', tier: 'normal' },
-    { minGems: 20000,  icon: '👑', name: '伝説の王冠',         glow: 'rgba(250, 204, 21, 0.75)',  tier: 'legend' },
-    { minGems: 50000,  icon: '☄️', name: '聖域の彗星',         glow: 'rgba(56, 189, 248, 0.85)',  tier: 'legend' },
-    { minGems: 100000, icon: '🌌', name: '銀河の創造主',       glow: 'rgba(192, 132, 252, 0.85)', tier: 'mythic' },
-    { minGems: 300000, icon: '☀️', name: '永遠の太陽神',       glow: 'rgba(253, 224, 71, 0.95)',  tier: 'mythic' }
+  // LoL風 全10ティア定義（1ディビジョン = 100 LP）
+  // アイアン〜ダイヤモンドは各4ディビジョン（計400 LPずつ）
+  const TIERS = [
+    { name: 'アイアン',         icon: '⚙️', startLP: 0,    hasDiv: true,  glow: 'rgba(148, 163, 184, 0.45)', apex: false },
+    { name: 'ブロンズ',         icon: '🥉', startLP: 400,  hasDiv: true,  glow: 'rgba(217, 119, 6, 0.55)',   apex: false },
+    { name: 'シルバー',         icon: '🥈', startLP: 800,  hasDiv: true,  glow: 'rgba(203, 213, 225, 0.65)', apex: false },
+    { name: 'ゴールド',         icon: '🥇', startLP: 1200, hasDiv: true,  glow: 'rgba(250, 204, 21, 0.7)',   apex: false },
+    { name: 'プラチナ',         icon: '💠', startLP: 1600, hasDiv: true,  glow: 'rgba(45, 212, 191, 0.75)',  apex: false },
+    { name: 'エメラルド',       icon: '❇️', startLP: 2000, hasDiv: true,  glow: 'rgba(16, 185, 129, 0.8)',   apex: false },
+    { name: 'ダイヤモンド',     icon: '💎', startLP: 2400, hasDiv: true,  glow: 'rgba(56, 189, 248, 0.85)',  apex: false },
+    { name: 'マスター',         icon: '🔮', startLP: 2800, hasDiv: false, glow: 'rgba(192, 132, 252, 0.85)', apex: true  },
+    { name: 'グランドマスター', icon: '🔥', startLP: 4000, hasDiv: false, glow: 'rgba(244, 63, 94, 0.9)',    apex: true  },
+    { name: 'チャレンジャー',   icon: '👑', startLP: 6000, hasDiv: false, glow: 'rgba(253, 224, 71, 0.95)',  apex: true  }
   ];
+
+  const DIVISIONS = ['Ⅳ', 'Ⅲ', 'Ⅱ', 'Ⅰ'];
 
   let totalStudiedMins = 0;
 
@@ -331,12 +357,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   } catch (e) {}
 
-  const rankBadgeEl = document.getElementById('rank-badge');
+  const tierBadgeEl = document.getElementById('tier-badge');
   const gemIconEl = document.getElementById('gem-icon');
-  const gemCountEl = document.getElementById('gem-count');
-  const totalMinsEl = document.getElementById('total-mins');
-  const rankNextTextEl = document.getElementById('rank-next-text');
-  const rankBarFillEl = document.getElementById('rank-bar-fill');
+  const lpDisplayEl = document.getElementById('lp-display');
+  const lpNextTextEl = document.getElementById('lp-next-text');
+  const lpBarFillEl = document.getElementById('lp-bar-fill');
+  const statsSubEl = document.getElementById('stats-sub');
   const timerDisplayEl = document.getElementById('timer-display');
   const rewardPreviewEl = document.getElementById('reward-preview');
   const customInput = document.getElementById('custom-mins');
@@ -355,6 +381,76 @@ document.addEventListener('DOMContentLoaded', () => {
   let isPaused = false;
   let toastTimer = null;
 
+  // 現在の累計LPからランク情報を計算
+  function getRankState(totalLP) {
+    let tierIdx = 0;
+    for (let i = 0; i < TIERS.length; i++) {
+      if (totalLP >= TIERS[i].startLP) tierIdx = i;
+    }
+    const tier = TIERS[tierIdx];
+    const nextTier = TIERS[tierIdx + 1];
+    const lpInTier = totalLP - tier.startLP;
+
+    if (tier.hasDiv) {
+      const divIdx = Math.min(3, Math.floor(lpInTier / 100));
+      const currentLP = lpInTier % 100;
+      const fullName = `${tier.name} ${DIVISIONS[divIdx]}`;
+      const nextStepLP = tier.startLP + (divIdx + 1) * 100;
+      const remainLP = nextStepLP - totalLP;
+
+      let nextLabel = '';
+      if (divIdx < 3) {
+        nextLabel = `${tier.name} ${DIVISIONS[divIdx + 1]}`;
+      } else if (nextTier) {
+        nextLabel = nextTier.hasDiv ? `${nextTier.name} Ⅳ` : nextTier.name;
+      }
+
+      return {
+        tierIdx,
+        divIdx,
+        tier,
+        fullName,
+        currentLP,
+        progressPct: currentLP,
+        remainLP,
+        nextLabel,
+        nextStepLP
+      };
+    } else {
+      // マスター以上（ディビジョンなし・LP青天井）
+      const fullName = tier.name;
+      if (nextTier) {
+        const span = nextTier.startLP - tier.startLP;
+        const remainLP = nextTier.startLP - totalLP;
+        const progressPct = Math.min(100, Math.max(0, (lpInTier / span) * 100));
+        return {
+          tierIdx,
+          divIdx: 0,
+          tier,
+          fullName,
+          currentLP: lpInTier,
+          progressPct,
+          remainLP,
+          nextLabel: nextTier.name,
+          nextStepLP: nextTier.startLP
+        };
+      } else {
+        // チャレンジャー到達後
+        return {
+          tierIdx,
+          divIdx: 0,
+          tier,
+          fullName,
+          currentLP: lpInTier,
+          progressPct: 100,
+          remainLP: 0,
+          nextLabel: null,
+          nextStepLP: null
+        };
+      }
+    }
+  }
+
   // --- 紙吹雪（コンフェッティ）アニメーション ---
   const confettiCanvas = document.getElementById('confetti-canvas');
   const ctx = confettiCanvas.getContext('2d');
@@ -365,10 +461,10 @@ document.addEventListener('DOMContentLoaded', () => {
     confettiCanvas.width = window.innerWidth;
     confettiCanvas.height = window.innerHeight;
 
-    const colors = ['#38bdf8', '#fbbf24', '#f472b6', '#34d399', '#a78bfa', '#ffffff'];
+    const colors = ['#0ac8b9', '#c8aa6e', '#38bdf8', '#f472b6', '#fde047', '#ffffff'];
     confettiParticles = [];
 
-    for (let i = 0; i < 85; i++) {
+    for (let i = 0; i < 90; i++) {
       confettiParticles.push({
         x: Math.random() * confettiCanvas.width,
         y: Math.random() * -confettiCanvas.height * 0.6 - 10,
@@ -415,14 +511,6 @@ document.addEventListener('DOMContentLoaded', () => {
     animate();
   }
 
-  function getRankIndex(gems) {
-    let idx = 0;
-    for (let i = 0; i < RANKS.length; i++) {
-      if (gems >= RANKS[i].minGems) idx = i;
-    }
-    return idx;
-  }
-
   // --- Web Audio API & バイブレーション通知 ---
   let audioCtx = null;
 
@@ -439,10 +527,10 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (e) {}
   }
 
-  function playFinishNotification(isRankUp = false) {
+  function playFinishNotification(isTierUp = false) {
     try {
       if (navigator.vibrate) {
-        navigator.vibrate(isRankUp ? [200, 80, 200, 80, 200, 80, 500] : [200, 100, 200, 100, 400]);
+        navigator.vibrate(isTierUp ? [200, 80, 200, 80, 200, 80, 500] : [200, 100, 200, 100, 400]);
       }
     } catch (e) {}
 
@@ -450,7 +538,7 @@ document.addEventListener('DOMContentLoaded', () => {
       unlockAudio();
       if (!audioCtx) return;
 
-      const notes = isRankUp
+      const notes = isTierUp
         ? [523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98]
         : [523.25, 659.25, 783.99, 1046.50];
       const now = audioCtx.currentTime;
@@ -482,39 +570,39 @@ document.addEventListener('DOMContentLoaded', () => {
     toastTimer = setTimeout(() => { toastEl.textContent = ''; }, 2500);
   });
 
-  // --- デバッグ用：1ランク進める ---
+  // --- デバッグ用：次の昇格（ディビジョン or ティア）へ進める ---
   document.getElementById('btn-debug-rank').addEventListener('click', () => {
-    const currentGems = totalStudiedMins * RATE;
-    const currentIdx = getRankIndex(currentGems);
-    const nextRank = RANKS[currentIdx + 1];
+    const currentLP = totalStudiedMins * LP_RATE;
+    const state = getRankState(currentLP);
 
-    if (!nextRank) {
-      clearTimeout(toastTimer);
-      toastEl.textContent = '☀️ すでに最高ランク（永遠の太陽神）に到達しています！';
-      toastTimer = setTimeout(() => { toastEl.textContent = ''; }, 3000);
+    if (!state.nextStepLP) {
+      // チャレンジャー到達後は +100 LP ずつ加算
+      rewardGems(100);
       return;
     }
 
-    const neededGems = nextRank.minGems - currentGems;
-    const neededMins = Math.ceil(neededGems / RATE);
+    const neededLP = state.nextStepLP - currentLP;
+    const neededMins = Math.ceil(neededLP / LP_RATE);
     rewardGems(neededMins);
   });
 
-  // --- ダイヤリセット（確認つき） ---
+  // --- リセット（確認つき） ---
   document.getElementById('btn-reset-gems').addEventListener('click', () => {
-    const currentGems = totalStudiedMins * RATE;
+    const currentGems = totalStudiedMins * GEM_RATE;
+    const state = getRankState(totalStudiedMins * LP_RATE);
     if (totalStudiedMins === 0) {
       clearTimeout(toastTimer);
-      toastEl.textContent = '現在リセットするダイヤがありません';
+      toastEl.textContent = '現在リセットする記録がありません';
       toastTimer = setTimeout(() => { toastEl.textContent = ''; }, 2500);
       return;
     }
 
     const ok = confirm(
-      `これまでの記録をすべてリセットしますか？\n\n` +
-      `・現在のダイヤ: 💎 ${currentGems.toLocaleString('ja-JP')}\n` +
+      `これまでのランクとダイヤをリセットしますか？\n\n` +
+      `・現在のランク: ${state.fullName} (${state.currentLP} LP)\n` +
+      `・累計ダイヤ: 💎 ${currentGems.toLocaleString('ja-JP')}\n` +
       `・累計勉強時間: ${Math.floor(totalStudiedMins / 60)}時間 ${totalStudiedMins % 60}分\n\n` +
-      `※この操作は取り消せません。`
+      `※アイアン Ⅳ (0 LP) に戻ります。`
     );
 
     if (ok) {
@@ -525,7 +613,7 @@ document.addEventListener('DOMContentLoaded', () => {
       } catch (e) {}
       updateGemUI();
       clearTimeout(toastTimer);
-      toastEl.textContent = '🗑️ ダイヤと累計時間をリセットしました';
+      toastEl.textContent = '🗑️ ランクとダイヤをアイアン Ⅳ にリセットしました';
       toastTimer = setTimeout(() => { toastEl.textContent = ''; }, 3500);
     }
   });
@@ -537,33 +625,28 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function updateGemUI() {
-    const totalGems = totalStudiedMins * RATE;
+    const totalGems = totalStudiedMins * GEM_RATE;
+    const totalLP = totalStudiedMins * LP_RATE;
     const h = Math.floor(totalStudiedMins / 60);
     const m = totalStudiedMins % 60;
 
-    gemCountEl.textContent = totalGems.toLocaleString('ja-JP');
-    totalMinsEl.textContent = `累計勉強: ${h}時間 ${m}分（1分 = 💎${RATE}）`;
+    const state = getRankState(totalLP);
 
-    const rankIdx = getRankIndex(totalGems);
-    const currentRank = RANKS[rankIdx];
-    const nextRank = RANKS[rankIdx + 1];
+    tierBadgeEl.textContent = state.fullName;
+    tierBadgeEl.classList.toggle('apex', state.tier.apex);
+    gemIconEl.textContent = state.tier.icon;
+    gemIconEl.style.filter = `drop-shadow(0 0 20px ${state.tier.glow})`;
+    lpDisplayEl.innerHTML = `${state.currentLP.toLocaleString('ja-JP')}<span>LP</span>`;
 
-    rankBadgeEl.textContent = `ランク${rankIdx + 1}：${currentRank.name}`;
-    rankBadgeEl.classList.toggle('legend', currentRank.tier === 'legend');
-    rankBadgeEl.classList.toggle('mythic', currentRank.tier === 'mythic');
-    gemIconEl.textContent = currentRank.icon;
-    gemIconEl.style.filter = `drop-shadow(0 0 20px ${currentRank.glow})`;
-
-    if (nextRank) {
-      const remain = nextRank.minGems - totalGems;
-      const span = nextRank.minGems - currentRank.minGems;
-      const progress = Math.min(100, Math.max(0, ((totalGems - currentRank.minGems) / span) * 100));
-      rankNextTextEl.textContent = `次の進化（${nextRank.name}）まであと ${remain.toLocaleString('ja-JP')} 💎`;
-      rankBarFillEl.style.width = `${progress}%`;
+    if (state.nextLabel) {
+      lpNextTextEl.textContent = `${state.nextLabel} 昇格まであと ${state.remainLP.toLocaleString('ja-JP')} LP`;
+      lpBarFillEl.style.width = `${state.progressPct}%`;
     } else {
-      rankNextTextEl.textContent = '☀️ 最高ランク到達！永遠の太陽神の領域です';
-      rankBarFillEl.style.width = '100%';
+      lpNextTextEl.textContent = '👑 最高峰チャレンジャー到達！LPはどこまでも積み上がります';
+      lpBarFillEl.style.width = '100%';
     }
+
+    statsSubEl.innerHTML = `累計: <strong>💎 ${totalGems.toLocaleString('ja-JP')}</strong> ／ 勉強時間: ${h}時間 ${m}分`;
   }
 
   function updateTimerUI() {
@@ -571,7 +654,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const m = Math.floor(displaySecs / 60);
     const s = displaySecs % 60;
     timerDisplayEl.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-    rewardPreviewEl.textContent = `完了で 💎+${(setMinutes * RATE).toLocaleString('ja-JP')} 獲得`;
+    rewardPreviewEl.textContent = `完了で +${setMinutes * LP_RATE} LP（💎+${(setMinutes * GEM_RATE).toLocaleString('ja-JP')}）獲得`;
   }
 
   function setControlsLocked(locked) {
@@ -606,29 +689,33 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function rewardGems(mins) {
     if (mins < 1) return;
-    const oldRankIdx = getRankIndex(totalStudiedMins * RATE);
+    const oldState = getRankState(totalStudiedMins * LP_RATE);
 
     totalStudiedMins += mins;
     save();
 
-    const newGems = totalStudiedMins * RATE;
-    const newRankIdx = getRankIndex(newGems);
-    const isRankUp = newRankIdx > oldRankIdx;
+    const newState = getRankState(totalStudiedMins * LP_RATE);
+    const isTierUp = newState.tierIdx > oldState.tierIdx;
+    const isDivUp = !isTierUp && (newState.divIdx > oldState.divIdx);
 
     updateGemUI();
-    playFinishNotification(isRankUp);
+    playFinishNotification(isTierUp);
 
     clearTimeout(toastTimer);
-    if (isRankUp) {
+    if (isTierUp) {
       launchConfetti();
       gemIconEl.classList.remove('evolve');
       void gemIconEl.offsetWidth;
       gemIconEl.classList.add('evolve');
-      toastEl.textContent = `🎉 ランクアップ！「${RANKS[newRankIdx].name}」に進化！`;
+      toastEl.textContent = `🎉 TIER PROMOTED！「${newState.fullName}」に昇格！`;
+    } else if (isDivUp) {
+      gemIconEl.classList.add('pop');
+      setTimeout(() => gemIconEl.classList.remove('pop'), 350);
+      toastEl.textContent = `⬆️ PROMOTED！「${newState.fullName}」に昇格！`;
     } else {
       gemIconEl.classList.add('pop');
       setTimeout(() => gemIconEl.classList.remove('pop'), 300);
-      toastEl.textContent = `✨ ${mins}分完了！ 💎+${(mins * RATE).toLocaleString('ja-JP')} 獲得！`;
+      toastEl.textContent = `✨ +${mins * LP_RATE} LP（💎+${(mins * GEM_RATE).toLocaleString('ja-JP')}）獲得！`;
     }
     toastTimer = setTimeout(() => { toastEl.textContent = ''; }, 5000);
   }
@@ -699,10 +786,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const elapsed = totalSeconds - Math.max(0, remainingSeconds);
     const studied = Math.floor(elapsed / 60);
     if (studied < 1) {
-      alert('まだ1分経っていないため💎は受け取れません。');
+      alert('まだ1分経っていないためLP・ダイヤは受け取れません。');
       return;
     }
-    if (confirm(`ここまでの ${studied}分 分の 💎${studied * RATE} を受け取って終了しますか？`)) {
+    if (confirm(`ここまでの ${studied}分 分の +${studied * LP_RATE} LP（💎${studied * GEM_RATE}）を受け取って終了しますか？`)) {
       rewardGems(studied);
       resetTimer();
     }
