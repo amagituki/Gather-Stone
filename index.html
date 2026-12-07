@@ -32,14 +32,14 @@
       max-width: 420px;
       background: var(--card);
       border-radius: 24px;
-      padding: 28px 22px;
+      padding: 26px 20px;
       text-align: center;
       box-shadow: 0 12px 30px rgba(0,0,0,0.4);
       border: 1px solid #334155;
     }
     .gem-icon {
-      font-size: 5rem;
-      margin: 5px 0;
+      font-size: 4.2rem;
+      margin: 0;
       filter: drop-shadow(0 0 20px rgba(56, 189, 248, 0.45));
       transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
@@ -47,95 +47,122 @@
       transform: scale(1.25);
     }
     .gem-count {
-      font-size: 3rem;
+      font-size: 2.8rem;
       font-weight: 900;
       color: var(--accent);
       font-variant-numeric: tabular-nums;
-      margin: 5px 0;
+      margin: 4px 0;
     }
     .total-mins {
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       color: #94a3b8;
-      margin-bottom: 24px;
+      margin-bottom: 18px;
     }
 
-    /* クイック記録ボタン */
-    .label {
-      font-size: 0.85rem;
-      color: #cbd5e1;
-      margin-bottom: 10px;
-      font-weight: bold;
-    }
-    .quick-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+    /* タイマー表示 */
+    .timer-box {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 18px;
+      padding: 16px;
       margin-bottom: 14px;
     }
-    .btn-quick {
+    .timer-display {
+      font-size: 3.6rem;
+      font-weight: 900;
+      color: #f8fafc;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 2px;
+      margin: 4px 0;
+    }
+    .timer-display.running {
+      color: #38bdf8;
+    }
+    .reward-preview {
+      font-size: 0.85rem;
+      color: #7dd3fc;
+      font-weight: bold;
+    }
+
+    /* 時間プリセット */
+    .preset-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .btn-preset {
+      flex: 1;
+      background: #334155;
+      color: #e2e8f0;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 4px;
+      font-size: 0.9rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-preset.active {
+      background: #0284c7;
+      color: white;
+    }
+    .btn-preset:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .custom-min-input {
+      width: 72px;
+      background: #0f172a;
+      color: white;
+      border: 1px solid #475569;
+      border-radius: 10px;
+      text-align: center;
+      font-size: 0.95rem;
+      font-weight: bold;
+    }
+
+    /* 操作ボタン */
+    .ctrl-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .btn-ctrl {
+      flex: 1;
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 1rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .btn-ctrl:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+    .btn-start { background: #10b981; color: #0f172a; }
+    .btn-pause { background: #f59e0b; color: #0f172a; }
+    .btn-reset { background: #475569; color: #f8fafc; flex: 0.6; }
+    .btn-finish {
+      width: 100%;
       background: #0284c7;
       color: white;
       border: none;
-      border-radius: 12px;
-      padding: 14px 6px;
-      font-size: 0.95rem;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.85rem;
       font-weight: bold;
       cursor: pointer;
     }
-    .btn-quick:active {
-      transform: scale(0.95);
-      background: #0369a1;
+    .btn-finish:disabled {
+      display: none;
     }
-    .btn-quick span {
-      display: block;
-      font-size: 0.75rem;
-      color: #bae6fd;
-      margin-top: 3px;
-    }
-
-    /* 自由入力 */
-    .custom-row {
-      display: flex;
-      gap: 8px;
-      margin-top: 10px;
-    }
-    input[type="number"] {
-      flex: 1;
-      padding: 12px;
-      border-radius: 12px;
-      border: 1px solid #475569;
-      background: #0f172a;
-      color: white;
-      font-size: 1rem;
-      text-align: center;
-    }
-    .btn-add {
-      background: #10b981;
-      color: #0f172a;
-      border: none;
-      border-radius: 12px;
-      padding: 12px 18px;
-      font-weight: 900;
-      font-size: 0.95rem;
-      cursor: pointer;
-    }
-    .btn-add:active { transform: scale(0.95); }
 
     .toast {
-      height: 24px;
-      margin-top: 14px;
-      font-size: 0.9rem;
+      min-height: 22px;
+      margin-top: 12px;
+      font-size: 0.85rem;
       font-weight: bold;
       color: #38bdf8;
-    }
-    .undo-btn {
-      margin-top: 18px;
-      background: transparent;
-      border: none;
-      color: #64748b;
-      font-size: 0.75rem;
-      cursor: pointer;
-      text-decoration: underline;
     }
   </style>
 </head>
@@ -144,93 +171,214 @@
 <div class="container">
   <div id="gem-icon" class="gem-icon">💎</div>
   <div id="gem-count" class="gem-count">0</div>
-  <div id="total-mins" class="total-mins">累計勉強時間: 0時間 0分（1分 = 💎10）</div>
+  <div id="total-mins" class="total-mins">累計勉強: 0時間 0分（1分 = 💎10）</div>
 
-  <div class="label">勉強した時間を押して💎を受け取る</div>
-  <div class="quick-grid">
-    <button class="btn-quick" data-mins="15">15分<span>+150 💎</span></button>
-    <button class="btn-quick" data-mins="25">25分<span>+250 💎</span></button>
-    <button class="btn-quick" data-mins="50">50分<span>+500 💎</span></button>
+  <div class="timer-box">
+    <div id="timer-display" class="timer-display">25:00</div>
+    <div id="reward-preview" class="reward-preview">完了で 💎+250 獲得</div>
   </div>
 
-  <div class="custom-row">
-    <input type="number" id="custom-mins" placeholder="好きな分数（例: 40）" min="1" max="600">
-    <button id="btn-custom" class="btn-add">💎受取</button>
+  <div class="preset-row">
+    <button type="button" class="btn-preset" data-mins="15">15分</button>
+    <button type="button" class="btn-preset active" data-mins="25">25分</button>
+    <button type="button" class="btn-preset" data-mins="50">50分</button>
+    <input type="number" id="custom-mins" class="custom-min-input" value="25" min="1" max="180" title="自由入力(分)">
   </div>
+
+  <div class="ctrl-row">
+    <button type="button" id="btn-start" class="btn-ctrl btn-start">▶ スタート</button>
+    <button type="button" id="btn-pause" class="btn-ctrl btn-pause" disabled>⏸ 停止</button>
+    <button type="button" id="btn-reset" class="btn-ctrl btn-reset">リセット</button>
+  </div>
+  <button type="button" id="btn-finish" class="btn-finish" disabled>💎 ここまでの分だけ受け取って終了</button>
 
   <div id="toast" class="toast"></div>
-  <button id="btn-undo" class="undo-btn">直前の記録を1回取り消す</button>
 </div>
 
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-  const RATE = 10; // 1分あたり10ダイヤ
-  let history = [];
+  const RATE = 10; // 1分 = 10ダイヤ
+  let totalStudiedMins = 0;
 
   try {
-    history = JSON.parse(localStorage.getItem('study_gem_only')) || [];
+    const savedList = JSON.parse(localStorage.getItem('study_gem_only'));
+    if (Array.isArray(savedList)) {
+      totalStudiedMins = savedList.reduce((sum, m) => sum + m, 0);
+    } else {
+      totalStudiedMins = parseInt(localStorage.getItem('study_gem_mins')) || 0;
+    }
   } catch (e) {}
 
   const gemCountEl = document.getElementById('gem-count');
   const totalMinsEl = document.getElementById('total-mins');
   const gemIconEl = document.getElementById('gem-icon');
+  const timerDisplayEl = document.getElementById('timer-display');
+  const rewardPreviewEl = document.getElementById('reward-preview');
+  const customInput = document.getElementById('custom-mins');
+  const presetBtns = document.querySelectorAll('.btn-preset');
+  const btnStart = document.getElementById('btn-start');
+  const btnPause = document.getElementById('btn-pause');
+  const btnReset = document.getElementById('btn-reset');
+  const btnFinish = document.getElementById('btn-finish');
   const toastEl = document.getElementById('toast');
+
+  let setMinutes = 25;
+  let totalSeconds = setMinutes * 60;
+  let remainingSeconds = totalSeconds;
+  let endTime = null; // 完了予定時刻（ミリ秒タイムスタンプ）
+  let intervalId = null;
+  let isPaused = false;
   let toastTimer = null;
 
   function save() {
-    try { localStorage.setItem('study_gem_only', JSON.stringify(history)); } catch (e) {}
+    try {
+      localStorage.setItem('study_gem_mins', String(totalStudiedMins));
+    } catch (e) {}
   }
 
-  function updateUI() {
-    const totalMins = history.reduce((sum, m) => sum + m, 0);
-    const totalGems = totalMins * RATE;
-    const h = Math.floor(totalMins / 60);
-    const m = totalMins % 60;
-
+  function updateGemUI() {
+    const totalGems = totalStudiedMins * RATE;
+    const h = Math.floor(totalStudiedMins / 60);
+    const m = totalStudiedMins % 60;
     gemCountEl.textContent = totalGems.toLocaleString('ja-JP');
-    totalMinsEl.textContent = `累計勉強時間: ${h}時間 ${m}分（1分 = 💎${RATE}）`;
+    totalMinsEl.textContent = `累計勉強: ${h}時間 ${m}分（1分 = 💎${RATE}）`;
   }
 
-  function addStudy(mins) {
-    if (!mins || mins < 1) return;
-    history.push(mins);
+  function updateTimerUI() {
+    const displaySecs = Math.max(0, remainingSeconds);
+    const m = Math.floor(displaySecs / 60);
+    const s = displaySecs % 60;
+    timerDisplayEl.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    rewardPreviewEl.textContent = `完了で 💎+${(setMinutes * RATE).toLocaleString('ja-JP')} 獲得`;
+  }
+
+  function setControlsLocked(locked) {
+    presetBtns.forEach(b => b.disabled = locked);
+    customInput.disabled = locked;
+  }
+
+  function selectMinutes(mins) {
+    setMinutes = Math.max(1, Math.min(180, mins || 25));
+    customInput.value = setMinutes;
+    presetBtns.forEach(b => {
+      b.classList.toggle('active', parseInt(b.getAttribute('data-mins')) === setMinutes);
+    });
+    resetTimer();
+  }
+
+  function resetTimer() {
+    clearInterval(intervalId);
+    intervalId = null;
+    endTime = null;
+    isPaused = false;
+    totalSeconds = setMinutes * 60;
+    remainingSeconds = totalSeconds;
+    timerDisplayEl.classList.remove('running');
+    btnStart.disabled = false;
+    btnStart.textContent = '▶ スタート';
+    btnPause.disabled = true;
+    btnFinish.disabled = true;
+    setControlsLocked(false);
+    updateTimerUI();
+  }
+
+  function rewardGems(mins) {
+    if (mins < 1) return;
+    totalStudiedMins += mins;
     save();
-    updateUI();
+    updateGemUI();
 
     gemIconEl.classList.add('pop');
-    setTimeout(() => gemIconEl.classList.remove('pop'), 250);
+    setTimeout(() => gemIconEl.classList.remove('pop'), 300);
 
     clearTimeout(toastTimer);
-    toastEl.textContent = `✨ ${mins}分の勉強で 💎+${(mins * RATE).toLocaleString('ja-JP')} 獲得！`;
-    toastTimer = setTimeout(() => { toastEl.textContent = ''; }, 3000);
+    toastEl.textContent = `✨ ${mins}分完了！ 💎+${(mins * RATE).toLocaleString('ja-JP')} 獲得！`;
+    toastTimer = setTimeout(() => { toastEl.textContent = ''; }, 4000);
   }
 
-  document.querySelectorAll('.btn-quick').forEach(btn => {
+  // 実時刻との差分から残り時間を同期する関数
+  function syncTimer() {
+    if (!intervalId || !endTime) return;
+    const diffMs = endTime - Date.now();
+    remainingSeconds = Math.ceil(diffMs / 1000);
+
+    if (remainingSeconds <= 0) {
+      clearInterval(intervalId);
+      intervalId = null;
+      endTime = null;
+      rewardGems(setMinutes);
+      resetTimer();
+    } else {
+      updateTimerUI();
+    }
+  }
+
+  presetBtns.forEach(btn => {
     btn.addEventListener('click', () => {
-      addStudy(parseInt(btn.getAttribute('data-mins')));
+      selectMinutes(parseInt(btn.getAttribute('data-mins')));
     });
   });
 
-  document.getElementById('btn-custom').addEventListener('click', () => {
-    const input = document.getElementById('custom-mins');
-    const mins = parseInt(input.value);
-    if (!mins || mins < 1) return;
-    addStudy(mins);
-    input.value = '';
+  customInput.addEventListener('change', () => {
+    selectMinutes(parseInt(customInput.value));
   });
 
-  document.getElementById('btn-undo').addEventListener('click', () => {
-    if (history.length === 0) return;
-    const last = history[history.length - 1];
-    if (confirm(`直前の「${last}分（💎${last * RATE}）」を取り消しますか？`)) {
-      history.pop();
-      save();
-      updateUI();
-      toastEl.textContent = '直前の記録を取り消しました';
+  btnStart.addEventListener('click', () => {
+    if (intervalId) return;
+    if (!isPaused) {
+      totalSeconds = setMinutes * 60;
+      remainingSeconds = totalSeconds;
+    }
+    isPaused = false;
+    endTime = Date.now() + remainingSeconds * 1000;
+
+    timerDisplayEl.classList.add('running');
+    btnStart.disabled = true;
+    btnStart.textContent = '▶ スタート';
+    btnPause.disabled = false;
+    btnFinish.disabled = false;
+    setControlsLocked(true);
+
+    intervalId = setInterval(syncTimer, 250);
+  });
+
+  btnPause.addEventListener('click', () => {
+    syncTimer();
+    clearInterval(intervalId);
+    intervalId = null;
+    endTime = null;
+    isPaused = true;
+    timerDisplayEl.classList.remove('running');
+    btnStart.disabled = false;
+    btnStart.textContent = '▶ 再開';
+    btnPause.disabled = true;
+  });
+
+  btnReset.addEventListener('click', resetTimer);
+
+  btnFinish.addEventListener('click', () => {
+    if (intervalId) syncTimer();
+    const elapsed = totalSeconds - Math.max(0, remainingSeconds);
+    const studied = Math.floor(elapsed / 60);
+    if (studied < 1) {
+      alert('まだ1分経っていないため💎は受け取れません。');
+      return;
+    }
+    if (confirm(`ここまでの ${studied}分 分の 💎${studied * RATE} を受け取って終了しますか？`)) {
+      rewardGems(studied);
+      resetTimer();
     }
   });
 
-  updateUI();
+  // スリープ解除や別アプリからの復帰時に即座に時間を同期
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      syncTimer();
+    }
+  });
+
+  updateGemUI();
+  updateTimerUI();
 });
 </script>
 <script>
