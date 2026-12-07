@@ -337,66 +337,72 @@
 <script>
 document.addEventListener('DOMContentLoaded', () => {
   const GEM_RATE = 10; // 1分 = 10💎
-  const LP_RATE = 1;   // 1分 = 1 LP（100分で100LP = 1ディビジョン昇格）
+  const LP_RATE = 1;   // 1分 = 1 LP
 
-  // LoL風 全10ティア定義（専用カラーパレット＆装飾ランク付き）
+  // 全10ティア定義（色相・明度・装飾・宝石カット形状を明確に差別化）
   const TIERS = [
     {
-      name: 'アイアン', startLP: 0, hasDiv: true, apex: false, wingLevel: 0,
+      name: 'アイアン', startLP: 0, hasDiv: true, apex: false, wingLevel: 0, gemShape: 'diamond',
       glow: 'rgba(148, 163, 184, 0.45)',
       frameLight: '#94a3b8', frameDark: '#334155', stroke: '#cbd5e1',
       gemTop: '#64748b', gemMid: '#475569', gemBot: '#1e293b'
     },
     {
-      name: 'ブロンズ', startLP: 400, hasDiv: true, apex: false, wingLevel: 0,
+      name: 'ブロンズ', startLP: 400, hasDiv: true, apex: false, wingLevel: 0, gemShape: 'diamond',
       glow: 'rgba(217, 119, 6, 0.55)',
       frameLight: '#d97706', frameDark: '#78350f', stroke: '#fbbf24',
       gemTop: '#f59e0b', gemMid: '#b45309', gemBot: '#451a03'
     },
     {
-      name: 'シルバー', startLP: 800, hasDiv: true, apex: false, wingLevel: 0,
+      name: 'シルバー', startLP: 800, hasDiv: true, apex: false, wingLevel: 0, gemShape: 'diamond',
       glow: 'rgba(203, 213, 225, 0.65)',
       frameLight: '#e2e8f0', frameDark: '#64748b', stroke: '#f8fafc',
       gemTop: '#f1f5f9', gemMid: '#94a3b8', gemBot: '#334155'
     },
     {
-      name: 'ゴールド', startLP: 1200, hasDiv: true, apex: false, wingLevel: 0,
+      name: 'ゴールド', startLP: 1200, hasDiv: true, apex: false, wingLevel: 0, gemShape: 'diamond',
       glow: 'rgba(250, 204, 21, 0.72)',
       frameLight: '#fde047', frameDark: '#a16207', stroke: '#fef08a',
       gemTop: '#fef08a', gemMid: '#eab308', gemBot: '#713f12'
     },
     {
-      name: 'プラチナ', startLP: 1600, hasDiv: true, apex: false, wingLevel: 1,
-      glow: 'rgba(45, 212, 191, 0.78)',
-      frameLight: '#5eead4', frameDark: '#0f766e', stroke: '#99f6e4',
-      gemTop: '#ccfbf1', gemMid: '#14b8a6', gemBot: '#115e59'
+      // プラチナ：白銀×アイスブルー＋単翼＋ひし形コア（高明度でクールな印象）
+      name: 'プラチナ', startLP: 1600, hasDiv: true, apex: false, wingLevel: 1, gemShape: 'diamond',
+      glow: 'rgba(186, 230, 253, 0.85)',
+      frameLight: '#f8fafc', frameDark: '#64748b', stroke: '#e0f2fe',
+      gemTop: '#ffffff', gemMid: '#7dd3fc', gemBot: '#0284c7'
     },
     {
-      name: 'エメラルド', startLP: 2000, hasDiv: true, apex: false, wingLevel: 1,
-      glow: 'rgba(16, 185, 129, 0.82)',
-      frameLight: '#34d399', frameDark: '#065f46', stroke: '#a7f3d0',
+      // エメラルド：黄金縁取り＋濃緑＋二段翼＋八角形エメラルドカット（形状・色ともに差別化）
+      name: 'エメラルド', startLP: 2000, hasDiv: true, apex: false, wingLevel: 2, gemShape: 'octagon',
+      glow: 'rgba(16, 185, 129, 0.85)',
+      frameLight: '#fbbf24', frameDark: '#065f46', stroke: '#fde047',
       gemTop: '#6ee7b7', gemMid: '#059669', gemBot: '#022c22'
     },
     {
-      name: 'ダイヤモンド', startLP: 2400, hasDiv: true, apex: false, wingLevel: 1,
-      glow: 'rgba(56, 189, 248, 0.88)',
-      frameLight: '#7dd3fc', frameDark: '#0369a1', stroke: '#bae6fd',
-      gemTop: '#e0f2fe', gemMid: '#0284c7', gemBot: '#0c4a6e'
+      // ダイヤモンド：ディープブルー×クリスタル＋二段翼＋ひし形コア
+      name: 'ダイヤモンド', startLP: 2400, hasDiv: true, apex: false, wingLevel: 2, gemShape: 'diamond',
+      glow: 'rgba(56, 189, 248, 0.9)',
+      frameLight: '#38bdf8', frameDark: '#1e3a8a', stroke: '#bae6fd',
+      gemTop: '#e0f2fe', gemMid: '#2563eb', gemBot: '#172554'
     },
     {
-      name: 'マスター', startLP: 2800, hasDiv: false, apex: true, wingLevel: 2,
-      glow: 'rgba(192, 132, 252, 0.88)',
+      // マスター：パープル＋王冠クレスト
+      name: 'マスター', startLP: 2800, hasDiv: false, apex: true, wingLevel: 3, gemShape: 'octagon',
+      glow: 'rgba(192, 132, 252, 0.9)',
       frameLight: '#d8b4fe', frameDark: '#6b21a8', stroke: '#f3e8ff',
       gemTop: '#f3e8ff', gemMid: '#9333ea', gemBot: '#3b0764'
     },
     {
-      name: 'グランドマスター', startLP: 4000, hasDiv: false, apex: true, wingLevel: 2,
+      // グランドマスター：真紅＋王冠クレスト
+      name: 'グランドマスター', startLP: 4000, hasDiv: false, apex: true, wingLevel: 3, gemShape: 'diamond',
       glow: 'rgba(244, 63, 94, 0.92)',
       frameLight: '#fda4af', frameDark: '#9f1239', stroke: '#ffe4e6',
       gemTop: '#fecdd3', gemMid: '#e11d48', gemBot: '#4c0519'
     },
     {
-      name: 'チャレンジャー', startLP: 6000, hasDiv: false, apex: true, wingLevel: 3,
+      // チャレンジャー：黄金王冠＋ハローリング＋シアンコア
+      name: 'チャレンジャー', startLP: 6000, hasDiv: false, apex: true, wingLevel: 4, gemShape: 'octagon',
       glow: 'rgba(253, 224, 71, 0.98)',
       frameLight: '#fde047', frameDark: '#b45309', stroke: '#fef9c3',
       gemTop: '#67e8f9', gemMid: '#0284c7', gemBot: '#1e3a8a'
@@ -406,26 +412,56 @@ document.addEventListener('DOMContentLoaded', () => {
   // ティアごとのカスタムSVGエンブレムを生成
   function buildEmblemSVG(tier, idx) {
     const uid = `t${idx}`;
-    // 翼パーツ（プラチナ以上で小翼、マスター以上で大型翼＋王冠）
+
+    // 翼＆王冠パーツ（ティアに応じて段階的に豪華になる）
     let wings = '';
     if (tier.wingLevel === 1) {
+      // 単翼（プラチナ）
       wings = `
-        <polygon points="30,44 10,34 22,56 30,58" fill="url(#frame-${uid})" stroke="${tier.stroke}" stroke-width="1.4"/>
-        <polygon points="90,44 110,34 98,56 90,58" fill="url(#frame-${uid})" stroke="${tier.stroke}" stroke-width="1.4"/>
+        <polygon points="30,44 8,32 20,56 30,58" fill="url(#frame-${uid})" stroke="${tier.stroke}" stroke-width="1.4"/>
+        <polygon points="90,44 112,32 100,56 90,58" fill="url(#frame-${uid})" stroke="${tier.stroke}" stroke-width="1.4"/>
       `;
-    } else if (tier.wingLevel >= 2) {
+    } else if (tier.wingLevel === 2) {
+      // 二段翼（エメラルド・ダイヤモンド）
+      wings = `
+        <polygon points="32,38 6,24 16,48 29,52" fill="url(#frame-${uid})" stroke="${tier.stroke}" stroke-width="1.4"/>
+        <polygon points="28,54 10,56 22,72 34,68" fill="url(#frame-${uid})" stroke="${tier.stroke}" stroke-width="1.3"/>
+        <polygon points="88,38 114,24 104,48 91,52" fill="url(#frame-${uid})" stroke="${tier.stroke}" stroke-width="1.4"/>
+        <polygon points="92,54 110,56 98,72 86,68" fill="url(#frame-${uid})" stroke="${tier.stroke}" stroke-width="1.3"/>
+      `;
+    } else if (tier.wingLevel >= 3) {
+      // 二段翼＋王冠クレスト（マスター以上）
       wings = `
         <polygon points="32,38 4,22 14,48 28,52" fill="url(#frame-${uid})" stroke="${tier.stroke}" stroke-width="1.5"/>
         <polygon points="28,54 10,56 22,72 34,68" fill="url(#frame-${uid})" stroke="${tier.stroke}" stroke-width="1.3"/>
         <polygon points="88,38 116,22 106,48 92,52" fill="url(#frame-${uid})" stroke="${tier.stroke}" stroke-width="1.5"/>
         <polygon points="92,54 110,56 98,72 86,68" fill="url(#frame-${uid})" stroke="${tier.stroke}" stroke-width="1.3"/>
-        <!-- 上部王冠クレスト -->
         <polygon points="44,24 50,10 60,18 70,10 76,24" fill="url(#frame-${uid})" stroke="${tier.stroke}" stroke-width="1.5"/>
       `;
     }
 
-    // チャレンジャー専用の黄金ハローリング
-    const halo = tier.wingLevel === 3
+    // 中央宝石コアの形状（ひし形 vs 八角形エメラルドカット）
+    let gemCore = '';
+    if (tier.gemShape === 'octagon') {
+      gemCore = `
+        <polygon points="52,35 68,35 77,45 77,72 68,83 52,83 43,72 43,45"
+                 fill="url(#gem-${uid})" stroke="${tier.stroke}" stroke-width="1.5" stroke-linejoin="round"/>
+        <polygon points="54,41 66,41 71,48 71,69 66,77 54,77 49,69 49,48"
+                 fill="none" stroke="#ffffff" stroke-width="1" opacity="0.55"/>
+        <polygon points="52,35 68,35 66,41 54,41" fill="#ffffff" opacity="0.35"/>
+      `;
+    } else {
+      gemCore = `
+        <polygon points="60,32 78,52 60,86 42,52"
+                 fill="url(#gem-${uid})" stroke="${tier.stroke}" stroke-width="1.4" stroke-linejoin="round"/>
+        <polygon points="60,32 78,52 60,56 42,52" fill="#ffffff" opacity="0.26"/>
+        <polygon points="60,32 60,86 42,52" fill="#ffffff" opacity="0.12"/>
+        <line x1="42" y1="52" x2="78" y2="52" stroke="#ffffff" stroke-width="1" opacity="0.45"/>
+        <line x1="60" y1="32" x2="60" y2="86" stroke="#ffffff" stroke-width="1" opacity="0.35"/>
+      `;
+    }
+
+    const halo = tier.wingLevel === 4
       ? `<circle cx="60" cy="60" r="46" fill="none" stroke="#fde047" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.85"/>`
       : '';
 
@@ -450,14 +486,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <!-- 内側ダークベゼル -->
         <polygon points="60,25 85,42 80,78 60,96 40,78 35,42"
                  fill="#071120" stroke="${tier.frameDark}" stroke-width="1.5"/>
-        <!-- 中央宝石コア -->
-        <polygon points="60,32 78,52 60,86 42,52"
-                 fill="url(#gem-${uid})" stroke="${tier.stroke}" stroke-width="1.4" stroke-linejoin="round"/>
-        <!-- 宝石ファセット（光の反射面） -->
-        <polygon points="60,32 78,52 60,56 42,52" fill="#ffffff" opacity="0.26"/>
-        <polygon points="60,32 60,86 42,52" fill="#ffffff" opacity="0.12"/>
-        <line x1="42" y1="52" x2="78" y2="52" stroke="#ffffff" stroke-width="1" opacity="0.45"/>
-        <line x1="60" y1="32" x2="60" y2="86" stroke="#ffffff" stroke-width="1" opacity="0.35"/>
+        ${gemCore}
       </svg>
     `;
   }
