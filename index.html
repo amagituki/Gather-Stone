@@ -164,6 +164,15 @@
       font-weight: bold;
       color: #38bdf8;
     }
+    .test-sound {
+      margin-top: 10px;
+      background: transparent;
+      border: none;
+      color: #64748b;
+      font-size: 0.75rem;
+      cursor: pointer;
+      text-decoration: underline;
+    }
   </style>
 </head>
 <body>
@@ -193,6 +202,7 @@
   <button type="button" id="btn-finish" class="btn-finish" disabled>💎 ここまでの分だけ受け取って終了</button>
 
   <div id="toast" class="toast"></div>
+  <button type="button" id="btn-test-notify" class="test-sound">🔔 終了音・バイブをテスト</button>
 </div>
 
 <script>
@@ -225,10 +235,69 @@ document.addEventListener('DOMContentLoaded', () => {
   let setMinutes = 25;
   let totalSeconds = setMinutes * 60;
   let remainingSeconds = totalSeconds;
-  let endTime = null; // 完了予定時刻（ミリ秒タイムスタンプ）
+  let endTime = null;
   let intervalId = null;
   let isPaused = false;
   let toastTimer = null;
+
+  // --- Web Audio API & バイブレーション通知 ---
+  let audioCtx = null;
+
+  function unlockAudio() {
+    try {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
+      if (!audioCtx) {
+        audioCtx = new AudioContext();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    } catch (e) {}
+  }
+
+  function playFinishNotification() {
+    // 1. バイブレーション（対応端末のみ）
+    try {
+      if (navigator.vibrate) {
+        navigator.vibrate([200, 100, 200, 100, 400]);
+      }
+    } catch (e) {}
+
+    // 2. 電子音（キラキラした完了チャイム：ド・ミ・ソ・高いド）
+    try {
+      unlockAudio();
+      if (!audioCtx) return;
+
+      const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+      const now = audioCtx.currentTime;
+
+      notes.forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+
+        gain.gain.setValueAtTime(0.001, now + idx * 0.11);
+        gain.gain.exponentialRampToValueAtTime(0.28, now + idx * 0.11 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.35);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(now + idx * 0.11);
+        osc.stop(now + idx * 0.11 + 0.36);
+      });
+    } catch (e) {}
+  }
+
+  document.getElementById('btn-test-notify').addEventListener('click', () => {
+    playFinishNotification();
+    clearTimeout(toastTimer);
+    toastEl.textContent = '🔔 終了音とバイブを再生しました';
+    toastTimer = setTimeout(() => { toastEl.textContent = ''; }, 2500);
+  });
 
   function save() {
     try {
@@ -287,6 +356,7 @@ document.addEventListener('DOMContentLoaded', () => {
     totalStudiedMins += mins;
     save();
     updateGemUI();
+    playFinishNotification();
 
     gemIconEl.classList.add('pop');
     setTimeout(() => gemIconEl.classList.remove('pop'), 300);
@@ -296,7 +366,6 @@ document.addEventListener('DOMContentLoaded', () => {
     toastTimer = setTimeout(() => { toastEl.textContent = ''; }, 4000);
   }
 
-  // 実時刻との差分から残り時間を同期する関数
   function syncTimer() {
     if (!intervalId || !endTime) return;
     const diffMs = endTime - Date.now();
@@ -325,6 +394,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   btnStart.addEventListener('click', () => {
     if (intervalId) return;
+    unlockAudio(); // ユーザー操作のタイミングでAudioContextを許可状態にする
+
     if (!isPaused) {
       totalSeconds = setMinutes * 60;
       remainingSeconds = totalSeconds;
@@ -370,7 +441,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // スリープ解除や別アプリからの復帰時に即座に時間を同期
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {
       syncTimer();
