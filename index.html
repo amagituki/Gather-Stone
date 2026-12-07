@@ -6,7 +6,7 @@
   <title>💎 勉強ダイヤ - Ranked</title>
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#091428">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23091428'/%3E%3Ctext x='50' y='70' font-size='60' text-anchor='middle'%3E💎%3C/text%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23091428'/%3E%3Cpolygon points='50,15 82,45 50,85 18,45' fill='%230ac8b9'/%3E%3C/svg%3E">
   <link rel="manifest" href="manifest.json">
   <style>
     :root {
@@ -73,20 +73,30 @@
       box-shadow: 0 0 14px rgba(200, 170, 110, 0.4);
     }
 
-    .gem-icon {
-      font-size: 4.3rem;
-      margin: 2px 0;
+    /* カスタムSVGエンブレムコンテナ */
+    .emblem-wrap {
+      width: 112px;
+      height: 112px;
+      margin: 4px auto 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.35s ease;
     }
-    .gem-icon.pop {
-      transform: scale(1.24);
+    .emblem-wrap svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
     }
-    .gem-icon.evolve {
+    .emblem-wrap.pop {
+      transform: scale(1.18);
+    }
+    .emblem-wrap.evolve {
       animation: evolveSpin 0.85s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
     @keyframes evolveSpin {
-      0% { transform: scale(0.6) rotate(-20deg); filter: brightness(2); }
-      50% { transform: scale(1.45) rotate(10deg); filter: brightness(1.7) drop-shadow(0 0 28px #fde047); }
+      0% { transform: scale(0.6) rotate(-15deg); filter: brightness(2); }
+      50% { transform: scale(1.32) rotate(8deg); filter: brightness(1.6) drop-shadow(0 0 28px #fde047); }
       100% { transform: scale(1) rotate(0deg); }
     }
 
@@ -283,7 +293,7 @@
 
 <div class="container">
   <div id="tier-badge" class="tier-badge">アイアン Ⅳ</div>
-  <div id="gem-icon" class="gem-icon">⚙️</div>
+  <div id="gem-icon" class="emblem-wrap" aria-label="ランクエンブレム"></div>
   <div id="lp-display" class="lp-display">0<span>LP</span></div>
 
   <div class="lp-progress-wrap">
@@ -329,20 +339,128 @@ document.addEventListener('DOMContentLoaded', () => {
   const GEM_RATE = 10; // 1分 = 10💎
   const LP_RATE = 1;   // 1分 = 1 LP（100分で100LP = 1ディビジョン昇格）
 
-  // LoL風 全10ティア定義（1ディビジョン = 100 LP）
-  // アイアン〜ダイヤモンドは各4ディビジョン（計400 LPずつ）
+  // LoL風 全10ティア定義（専用カラーパレット＆装飾ランク付き）
   const TIERS = [
-    { name: 'アイアン',         icon: '⚙️', startLP: 0,    hasDiv: true,  glow: 'rgba(148, 163, 184, 0.45)', apex: false },
-    { name: 'ブロンズ',         icon: '🥉', startLP: 400,  hasDiv: true,  glow: 'rgba(217, 119, 6, 0.55)',   apex: false },
-    { name: 'シルバー',         icon: '🥈', startLP: 800,  hasDiv: true,  glow: 'rgba(203, 213, 225, 0.65)', apex: false },
-    { name: 'ゴールド',         icon: '🥇', startLP: 1200, hasDiv: true,  glow: 'rgba(250, 204, 21, 0.7)',   apex: false },
-    { name: 'プラチナ',         icon: '💠', startLP: 1600, hasDiv: true,  glow: 'rgba(45, 212, 191, 0.75)',  apex: false },
-    { name: 'エメラルド',       icon: '❇️', startLP: 2000, hasDiv: true,  glow: 'rgba(16, 185, 129, 0.8)',   apex: false },
-    { name: 'ダイヤモンド',     icon: '💎', startLP: 2400, hasDiv: true,  glow: 'rgba(56, 189, 248, 0.85)',  apex: false },
-    { name: 'マスター',         icon: '🔮', startLP: 2800, hasDiv: false, glow: 'rgba(192, 132, 252, 0.85)', apex: true  },
-    { name: 'グランドマスター', icon: '🔥', startLP: 4000, hasDiv: false, glow: 'rgba(244, 63, 94, 0.9)',    apex: true  },
-    { name: 'チャレンジャー',   icon: '👑', startLP: 6000, hasDiv: false, glow: 'rgba(253, 224, 71, 0.95)',  apex: true  }
+    {
+      name: 'アイアン', startLP: 0, hasDiv: true, apex: false, wingLevel: 0,
+      glow: 'rgba(148, 163, 184, 0.45)',
+      frameLight: '#94a3b8', frameDark: '#334155', stroke: '#cbd5e1',
+      gemTop: '#64748b', gemMid: '#475569', gemBot: '#1e293b'
+    },
+    {
+      name: 'ブロンズ', startLP: 400, hasDiv: true, apex: false, wingLevel: 0,
+      glow: 'rgba(217, 119, 6, 0.55)',
+      frameLight: '#d97706', frameDark: '#78350f', stroke: '#fbbf24',
+      gemTop: '#f59e0b', gemMid: '#b45309', gemBot: '#451a03'
+    },
+    {
+      name: 'シルバー', startLP: 800, hasDiv: true, apex: false, wingLevel: 0,
+      glow: 'rgba(203, 213, 225, 0.65)',
+      frameLight: '#e2e8f0', frameDark: '#64748b', stroke: '#f8fafc',
+      gemTop: '#f1f5f9', gemMid: '#94a3b8', gemBot: '#334155'
+    },
+    {
+      name: 'ゴールド', startLP: 1200, hasDiv: true, apex: false, wingLevel: 0,
+      glow: 'rgba(250, 204, 21, 0.72)',
+      frameLight: '#fde047', frameDark: '#a16207', stroke: '#fef08a',
+      gemTop: '#fef08a', gemMid: '#eab308', gemBot: '#713f12'
+    },
+    {
+      name: 'プラチナ', startLP: 1600, hasDiv: true, apex: false, wingLevel: 1,
+      glow: 'rgba(45, 212, 191, 0.78)',
+      frameLight: '#5eead4', frameDark: '#0f766e', stroke: '#99f6e4',
+      gemTop: '#ccfbf1', gemMid: '#14b8a6', gemBot: '#115e59'
+    },
+    {
+      name: 'エメラルド', startLP: 2000, hasDiv: true, apex: false, wingLevel: 1,
+      glow: 'rgba(16, 185, 129, 0.82)',
+      frameLight: '#34d399', frameDark: '#065f46', stroke: '#a7f3d0',
+      gemTop: '#6ee7b7', gemMid: '#059669', gemBot: '#022c22'
+    },
+    {
+      name: 'ダイヤモンド', startLP: 2400, hasDiv: true, apex: false, wingLevel: 1,
+      glow: 'rgba(56, 189, 248, 0.88)',
+      frameLight: '#7dd3fc', frameDark: '#0369a1', stroke: '#bae6fd',
+      gemTop: '#e0f2fe', gemMid: '#0284c7', gemBot: '#0c4a6e'
+    },
+    {
+      name: 'マスター', startLP: 2800, hasDiv: false, apex: true, wingLevel: 2,
+      glow: 'rgba(192, 132, 252, 0.88)',
+      frameLight: '#d8b4fe', frameDark: '#6b21a8', stroke: '#f3e8ff',
+      gemTop: '#f3e8ff', gemMid: '#9333ea', gemBot: '#3b0764'
+    },
+    {
+      name: 'グランドマスター', startLP: 4000, hasDiv: false, apex: true, wingLevel: 2,
+      glow: 'rgba(244, 63, 94, 0.92)',
+      frameLight: '#fda4af', frameDark: '#9f1239', stroke: '#ffe4e6',
+      gemTop: '#fecdd3', gemMid: '#e11d48', gemBot: '#4c0519'
+    },
+    {
+      name: 'チャレンジャー', startLP: 6000, hasDiv: false, apex: true, wingLevel: 3,
+      glow: 'rgba(253, 224, 71, 0.98)',
+      frameLight: '#fde047', frameDark: '#b45309', stroke: '#fef9c3',
+      gemTop: '#67e8f9', gemMid: '#0284c7', gemBot: '#1e3a8a'
+    }
   ];
+
+  // ティアごとのカスタムSVGエンブレムを生成
+  function buildEmblemSVG(tier, idx) {
+    const uid = `t${idx}`;
+    // 翼パーツ（プラチナ以上で小翼、マスター以上で大型翼＋王冠）
+    let wings = '';
+    if (tier.wingLevel === 1) {
+      wings = `
+        <polygon points="30,44 10,34 22,56 30,58" fill="url(#frame-${uid})" stroke="${tier.stroke}" stroke-width="1.4"/>
+        <polygon points="90,44 110,34 98,56 90,58" fill="url(#frame-${uid})" stroke="${tier.stroke}" stroke-width="1.4"/>
+      `;
+    } else if (tier.wingLevel >= 2) {
+      wings = `
+        <polygon points="32,38 4,22 14,48 28,52" fill="url(#frame-${uid})" stroke="${tier.stroke}" stroke-width="1.5"/>
+        <polygon points="28,54 10,56 22,72 34,68" fill="url(#frame-${uid})" stroke="${tier.stroke}" stroke-width="1.3"/>
+        <polygon points="88,38 116,22 106,48 92,52" fill="url(#frame-${uid})" stroke="${tier.stroke}" stroke-width="1.5"/>
+        <polygon points="92,54 110,56 98,72 86,68" fill="url(#frame-${uid})" stroke="${tier.stroke}" stroke-width="1.3"/>
+        <!-- 上部王冠クレスト -->
+        <polygon points="44,24 50,10 60,18 70,10 76,24" fill="url(#frame-${uid})" stroke="${tier.stroke}" stroke-width="1.5"/>
+      `;
+    }
+
+    // チャレンジャー専用の黄金ハローリング
+    const halo = tier.wingLevel === 3
+      ? `<circle cx="60" cy="60" r="46" fill="none" stroke="#fde047" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.85"/>`
+      : '';
+
+    return `
+      <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="frame-${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="${tier.frameLight}"/>
+            <stop offset="100%" stop-color="${tier.frameDark}"/>
+          </linearGradient>
+          <linearGradient id="gem-${uid}" x1="20%" y1="0%" x2="80%" y2="100%">
+            <stop offset="0%" stop-color="${tier.gemTop}"/>
+            <stop offset="50%" stop-color="${tier.gemMid}"/>
+            <stop offset="100%" stop-color="${tier.gemBot}"/>
+          </linearGradient>
+        </defs>
+        ${halo}
+        ${wings}
+        <!-- 外側シールド枠 -->
+        <polygon points="60,18 92,38 86,82 60,104 34,82 28,38"
+                 fill="url(#frame-${uid})" stroke="${tier.stroke}" stroke-width="2.2" stroke-linejoin="round"/>
+        <!-- 内側ダークベゼル -->
+        <polygon points="60,25 85,42 80,78 60,96 40,78 35,42"
+                 fill="#071120" stroke="${tier.frameDark}" stroke-width="1.5"/>
+        <!-- 中央宝石コア -->
+        <polygon points="60,32 78,52 60,86 42,52"
+                 fill="url(#gem-${uid})" stroke="${tier.stroke}" stroke-width="1.4" stroke-linejoin="round"/>
+        <!-- 宝石ファセット（光の反射面） -->
+        <polygon points="60,32 78,52 60,56 42,52" fill="#ffffff" opacity="0.26"/>
+        <polygon points="60,32 60,86 42,52" fill="#ffffff" opacity="0.12"/>
+        <line x1="42" y1="52" x2="78" y2="52" stroke="#ffffff" stroke-width="1" opacity="0.45"/>
+        <line x1="60" y1="32" x2="60" y2="86" stroke="#ffffff" stroke-width="1" opacity="0.35"/>
+      </svg>
+    `;
+  }
 
   const DIVISIONS = ['Ⅳ', 'Ⅲ', 'Ⅱ', 'Ⅰ'];
 
@@ -381,7 +499,6 @@ document.addEventListener('DOMContentLoaded', () => {
   let isPaused = false;
   let toastTimer = null;
 
-  // 現在の累計LPからランク情報を計算
   function getRankState(totalLP) {
     let tierIdx = 0;
     for (let i = 0; i < TIERS.length; i++) {
@@ -417,7 +534,6 @@ document.addEventListener('DOMContentLoaded', () => {
         nextStepLP
       };
     } else {
-      // マスター以上（ディビジョンなし・LP青天井）
       const fullName = tier.name;
       if (nextTier) {
         const span = nextTier.startLP - tier.startLP;
@@ -435,7 +551,6 @@ document.addEventListener('DOMContentLoaded', () => {
           nextStepLP: nextTier.startLP
         };
       } else {
-        // チャレンジャー到達後
         return {
           tierIdx,
           divIdx: 0,
@@ -576,7 +691,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const state = getRankState(currentLP);
 
     if (!state.nextStepLP) {
-      // チャレンジャー到達後は +100 LP ずつ加算
       rewardGems(100);
       return;
     }
@@ -624,6 +738,8 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (e) {}
   }
 
+  let renderedTierIdx = -1;
+
   function updateGemUI() {
     const totalGems = totalStudiedMins * GEM_RATE;
     const totalLP = totalStudiedMins * LP_RATE;
@@ -634,15 +750,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
     tierBadgeEl.textContent = state.fullName;
     tierBadgeEl.classList.toggle('apex', state.tier.apex);
-    gemIconEl.textContent = state.tier.icon;
-    gemIconEl.style.filter = `drop-shadow(0 0 20px ${state.tier.glow})`;
+
+    if (renderedTierIdx !== state.tierIdx) {
+      gemIconEl.innerHTML = buildEmblemSVG(state.tier, state.tierIdx);
+      renderedTierIdx = state.tierIdx;
+    }
+    gemIconEl.style.filter = `drop-shadow(0 0 18px ${state.tier.glow})`;
     lpDisplayEl.innerHTML = `${state.currentLP.toLocaleString('ja-JP')}<span>LP</span>`;
 
     if (state.nextLabel) {
       lpNextTextEl.textContent = `${state.nextLabel} 昇格まであと ${state.remainLP.toLocaleString('ja-JP')} LP`;
       lpBarFillEl.style.width = `${state.progressPct}%`;
     } else {
-      lpNextTextEl.textContent = '👑 最高峰チャレンジャー到達！LPはどこまでも積み上がります';
+      lpNextTextEl.textContent = '最高峰チャレンジャー到達！LPはどこまでも積み上がります';
       lpBarFillEl.style.width = '100%';
     }
 
