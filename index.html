@@ -32,31 +32,84 @@
       max-width: 420px;
       background: var(--card);
       border-radius: 24px;
-      padding: 26px 20px;
+      padding: 24px 20px;
       text-align: center;
       box-shadow: 0 12px 30px rgba(0,0,0,0.4);
       border: 1px solid #334155;
     }
+
+    /* ランクバッジ */
+    .rank-badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.15);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      font-size: 0.8rem;
+      font-weight: bold;
+      padding: 4px 14px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+      transition: all 0.3s ease;
+    }
+    .rank-badge.legend {
+      background: rgba(251, 191, 36, 0.2);
+      color: #fde047;
+      border-color: rgba(251, 191, 36, 0.5);
+    }
+
     .gem-icon {
-      font-size: 4.2rem;
-      margin: 0;
-      filter: drop-shadow(0 0 20px rgba(56, 189, 248, 0.45));
-      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      font-size: 4.4rem;
+      margin: 2px 0;
+      filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.4));
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.35s ease;
     }
     .gem-icon.pop {
-      transform: scale(1.25);
+      transform: scale(1.28);
     }
+    .gem-icon.evolve {
+      animation: evolveSpin 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes evolveSpin {
+      0% { transform: scale(0.6) rotate(-20deg); filter: brightness(2); }
+      50% { transform: scale(1.45) rotate(10deg); filter: brightness(1.6) drop-shadow(0 0 30px #fde047); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
     .gem-count {
-      font-size: 2.8rem;
+      font-size: 2.7rem;
       font-weight: 900;
       color: var(--accent);
       font-variant-numeric: tabular-nums;
-      margin: 4px 0;
+      margin: 2px 0;
     }
     .total-mins {
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       color: #94a3b8;
-      margin-bottom: 18px;
+      margin-bottom: 10px;
+    }
+
+    /* 次ランク進行バー */
+    .rank-progress-wrap {
+      margin: 0 auto 16px;
+      max-width: 280px;
+    }
+    .rank-next-text {
+      font-size: 0.75rem;
+      color: #94a3b8;
+      margin-bottom: 4px;
+    }
+    .rank-bar-bg {
+      height: 6px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .rank-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #0284c7, #38bdf8);
+      border-radius: 999px;
+      transition: width 0.4s ease;
     }
 
     /* タイマー表示 */
@@ -64,16 +117,16 @@
       background: #0f172a;
       border: 1px solid #334155;
       border-radius: 18px;
-      padding: 16px;
+      padding: 15px;
       margin-bottom: 14px;
     }
     .timer-display {
-      font-size: 3.6rem;
+      font-size: 3.5rem;
       font-weight: 900;
       color: #f8fafc;
       font-variant-numeric: tabular-nums;
       letter-spacing: 2px;
-      margin: 4px 0;
+      margin: 2px 0;
     }
     .timer-display.running {
       color: #38bdf8;
@@ -165,7 +218,7 @@
       color: #38bdf8;
     }
     .test-sound {
-      margin-top: 10px;
+      margin-top: 8px;
       background: transparent;
       border: none;
       color: #64748b;
@@ -178,9 +231,17 @@
 <body>
 
 <div class="container">
-  <div id="gem-icon" class="gem-icon">💎</div>
+  <div id="rank-badge" class="rank-badge">ランク1：勉強の原石</div>
+  <div id="gem-icon" class="gem-icon">🪨</div>
   <div id="gem-count" class="gem-count">0</div>
   <div id="total-mins" class="total-mins">累計勉強: 0時間 0分（1分 = 💎10）</div>
+
+  <div class="rank-progress-wrap">
+    <div id="rank-next-text" class="rank-next-text">次の進化（サファイア）まであと 1,000 💎</div>
+    <div class="rank-bar-bg">
+      <div id="rank-bar-fill" class="rank-bar-fill"></div>
+    </div>
+  </div>
 
   <div class="timer-box">
     <div id="timer-display" class="timer-display">25:00</div>
@@ -208,6 +269,15 @@
 <script>
 document.addEventListener('DOMContentLoaded', () => {
   const RATE = 10; // 1分 = 10ダイヤ
+
+  // ランク定義
+  const RANKS = [
+    { minGems: 0,     icon: '🪨', name: '勉強の原石',       glow: 'rgba(148, 163, 184, 0.35)', isLegend: false },
+    { minGems: 1000,  icon: '🔮', name: '輝くサファイア',   glow: 'rgba(56, 189, 248, 0.55)',  isLegend: false },
+    { minGems: 5000,  icon: '💎', name: '純白のダイヤモンド', glow: 'rgba(125, 211, 252, 0.75)', isLegend: false },
+    { minGems: 20000, icon: '👑', name: '伝説の王冠',       glow: 'rgba(250, 204, 21, 0.75)',  isLegend: true }
+  ];
+
   let totalStudiedMins = 0;
 
   try {
@@ -219,9 +289,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   } catch (e) {}
 
+  const rankBadgeEl = document.getElementById('rank-badge');
+  const gemIconEl = document.getElementById('gem-icon');
   const gemCountEl = document.getElementById('gem-count');
   const totalMinsEl = document.getElementById('total-mins');
-  const gemIconEl = document.getElementById('gem-icon');
+  const rankNextTextEl = document.getElementById('rank-next-text');
+  const rankBarFillEl = document.getElementById('rank-bar-fill');
   const timerDisplayEl = document.getElementById('timer-display');
   const rewardPreviewEl = document.getElementById('reward-preview');
   const customInput = document.getElementById('custom-mins');
@@ -240,6 +313,14 @@ document.addEventListener('DOMContentLoaded', () => {
   let isPaused = false;
   let toastTimer = null;
 
+  function getRankIndex(gems) {
+    let idx = 0;
+    for (let i = 0; i < RANKS.length; i++) {
+      if (gems >= RANKS[i].minGems) idx = i;
+    }
+    return idx;
+  }
+
   // --- Web Audio API & バイブレーション通知 ---
   let audioCtx = null;
 
@@ -256,20 +337,20 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (e) {}
   }
 
-  function playFinishNotification() {
-    // 1. バイブレーション（対応端末のみ）
+  function playFinishNotification(isRankUp = false) {
     try {
       if (navigator.vibrate) {
-        navigator.vibrate([200, 100, 200, 100, 400]);
+        navigator.vibrate(isRankUp ? [200, 80, 200, 80, 200, 80, 500] : [200, 100, 200, 100, 400]);
       }
     } catch (e) {}
 
-    // 2. 電子音（キラキラした完了チャイム：ド・ミ・ソ・高いド）
     try {
       unlockAudio();
       if (!audioCtx) return;
 
-      const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+      const notes = isRankUp
+        ? [523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98]
+        : [523.25, 659.25, 783.99, 1046.50];
       const now = audioCtx.currentTime;
 
       notes.forEach((freq, idx) => {
@@ -277,23 +358,23 @@ document.addEventListener('DOMContentLoaded', () => {
         const gain = audioCtx.createGain();
 
         osc.type = 'triangle';
-        osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+        osc.frequency.setValueAtTime(freq, now + idx * 0.1);
 
-        gain.gain.setValueAtTime(0.001, now + idx * 0.11);
-        gain.gain.exponentialRampToValueAtTime(0.28, now + idx * 0.11 + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.35);
+        gain.gain.setValueAtTime(0.001, now + idx * 0.1);
+        gain.gain.exponentialRampToValueAtTime(0.28, now + idx * 0.1 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.1 + 0.35);
 
         osc.connect(gain);
         gain.connect(audioCtx.destination);
 
-        osc.start(now + idx * 0.11);
-        osc.stop(now + idx * 0.11 + 0.36);
+        osc.start(now + idx * 0.1);
+        osc.stop(now + idx * 0.1 + 0.36);
       });
     } catch (e) {}
   }
 
   document.getElementById('btn-test-notify').addEventListener('click', () => {
-    playFinishNotification();
+    playFinishNotification(false);
     clearTimeout(toastTimer);
     toastEl.textContent = '🔔 終了音とバイブを再生しました';
     toastTimer = setTimeout(() => { toastEl.textContent = ''; }, 2500);
@@ -309,8 +390,29 @@ document.addEventListener('DOMContentLoaded', () => {
     const totalGems = totalStudiedMins * RATE;
     const h = Math.floor(totalStudiedMins / 60);
     const m = totalStudiedMins % 60;
+
     gemCountEl.textContent = totalGems.toLocaleString('ja-JP');
     totalMinsEl.textContent = `累計勉強: ${h}時間 ${m}分（1分 = 💎${RATE}）`;
+
+    const rankIdx = getRankIndex(totalGems);
+    const currentRank = RANKS[rankIdx];
+    const nextRank = RANKS[rankIdx + 1];
+
+    rankBadgeEl.textContent = `ランク${rankIdx + 1}：${currentRank.name}`;
+    rankBadgeEl.classList.toggle('legend', currentRank.isLegend);
+    gemIconEl.textContent = currentRank.icon;
+    gemIconEl.style.filter = `drop-shadow(0 0 20px ${currentRank.glow})`;
+
+    if (nextRank) {
+      const remain = nextRank.minGems - totalGems;
+      const span = nextRank.minGems - currentRank.minGems;
+      const progress = Math.min(100, Math.max(0, ((totalGems - currentRank.minGems) / span) * 100));
+      rankNextTextEl.textContent = `次の進化（${nextRank.name}）まであと ${remain.toLocaleString('ja-JP')} 💎`;
+      rankBarFillEl.style.width = `${progress}%`;
+    } else {
+      rankNextTextEl.textContent = '✨ 最高ランク到達！伝説の領域です';
+      rankBarFillEl.style.width = '100%';
+    }
   }
 
   function updateTimerUI() {
@@ -353,17 +455,30 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function rewardGems(mins) {
     if (mins < 1) return;
+    const oldRankIdx = getRankIndex(totalStudiedMins * RATE);
+
     totalStudiedMins += mins;
     save();
-    updateGemUI();
-    playFinishNotification();
 
-    gemIconEl.classList.add('pop');
-    setTimeout(() => gemIconEl.classList.remove('pop'), 300);
+    const newGems = totalStudiedMins * RATE;
+    const newRankIdx = getRankIndex(newGems);
+    const isRankUp = newRankIdx > oldRankIdx;
+
+    updateGemUI();
+    playFinishNotification(isRankUp);
 
     clearTimeout(toastTimer);
-    toastEl.textContent = `✨ ${mins}分完了！ 💎+${(mins * RATE).toLocaleString('ja-JP')} 獲得！`;
-    toastTimer = setTimeout(() => { toastEl.textContent = ''; }, 4000);
+    if (isRankUp) {
+      gemIconEl.classList.remove('evolve');
+      void gemIconEl.offsetWidth;
+      gemIconEl.classList.add('evolve');
+      toastEl.textContent = `🎉 ランクアップ！「${RANKS[newRankIdx].name}」に進化！`;
+    } else {
+      gemIconEl.classList.add('pop');
+      setTimeout(() => gemIconEl.classList.remove('pop'), 300);
+      toastEl.textContent = `✨ ${mins}分完了！ 💎+${(mins * RATE).toLocaleString('ja-JP')} 獲得！`;
+    }
+    toastTimer = setTimeout(() => { toastEl.textContent = ''; }, 5000);
   }
 
   function syncTimer() {
@@ -394,7 +509,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   btnStart.addEventListener('click', () => {
     if (intervalId) return;
-    unlockAudio(); // ユーザー操作のタイミングでAudioContextを許可状態にする
+    unlockAudio();
 
     if (!isPaused) {
       totalSeconds = setMinutes * 60;
