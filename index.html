@@ -229,14 +229,26 @@
       font-weight: bold;
       color: #38bdf8;
     }
-    .test-sound {
-      margin-top: 8px;
+    .footer-links {
+      margin-top: 10px;
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+    }
+    .sub-link {
       background: transparent;
       border: none;
       color: #64748b;
       font-size: 0.75rem;
       cursor: pointer;
       text-decoration: underline;
+      padding: 4px;
+    }
+    .sub-link.danger {
+      color: #94a3b8;
+    }
+    .sub-link.danger:active {
+      color: #f87171;
     }
   </style>
 </head>
@@ -277,7 +289,10 @@
   <button type="button" id="btn-finish" class="btn-finish" disabled>💎 ここまでの分だけ受け取って終了</button>
 
   <div id="toast" class="toast"></div>
-  <button type="button" id="btn-test-notify" class="test-sound">🔔 終了音・バイブをテスト</button>
+  <div class="footer-links">
+    <button type="button" id="btn-test-notify" class="sub-link">🔔 終了音・バイブ確認</button>
+    <button type="button" id="btn-reset-gems" class="sub-link danger">🗑️ ダイヤリセット</button>
+  </div>
 </div>
 
 <script>
@@ -451,6 +466,36 @@ document.addEventListener('DOMContentLoaded', () => {
     clearTimeout(toastTimer);
     toastEl.textContent = '🔔 終了音とバイブを再生しました';
     toastTimer = setTimeout(() => { toastEl.textContent = ''; }, 2500);
+  });
+
+  // --- ダイヤリセット（確認つき） ---
+  document.getElementById('btn-reset-gems').addEventListener('click', () => {
+    const currentGems = totalStudiedMins * RATE;
+    if (totalStudiedMins === 0) {
+      clearTimeout(toastTimer);
+      toastEl.textContent = '現在リセットするダイヤがありません';
+      toastTimer = setTimeout(() => { toastEl.textContent = ''; }, 2500);
+      return;
+    }
+
+    const ok = confirm(
+      `これまでの記録をすべてリセットしますか？\n\n` +
+      `・現在のダイヤ: 💎 ${currentGems.toLocaleString('ja-JP')}\n` +
+      `・累計勉強時間: ${Math.floor(totalStudiedMins / 60)}時間 ${totalStudiedMins % 60}分\n\n` +
+      `※この操作は取り消せません。`
+    );
+
+    if (ok) {
+      totalStudiedMins = 0;
+      try {
+        localStorage.removeItem('study_gem_only');
+        localStorage.setItem('study_gem_mins', '0');
+      } catch (e) {}
+      updateGemUI();
+      clearTimeout(toastTimer);
+      toastEl.textContent = '🗑️ ダイヤと累計時間をリセットしました';
+      toastTimer = setTimeout(() => { toastEl.textContent = ''; }, 3500);
+    }
   });
 
   function save() {
