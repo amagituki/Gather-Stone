@@ -26,6 +26,16 @@
       justify-content: center;
       min-height: 100vh;
       align-items: center;
+      overflow-x: hidden;
+    }
+    #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
     }
     .container {
       width: 100%;
@@ -36,6 +46,8 @@
       text-align: center;
       box-shadow: 0 12px 30px rgba(0,0,0,0.4);
       border: 1px solid #334155;
+      position: relative;
+      z-index: 1;
     }
 
     /* ランクバッジ */
@@ -230,6 +242,8 @@
 </head>
 <body>
 
+<canvas id="confetti-canvas"></canvas>
+
 <div class="container">
   <div id="rank-badge" class="rank-badge">ランク1：勉強の原石</div>
   <div id="gem-icon" class="gem-icon">🪨</div>
@@ -270,12 +284,11 @@
 document.addEventListener('DOMContentLoaded', () => {
   const RATE = 10; // 1分 = 10ダイヤ
 
-  // ランク定義
   const RANKS = [
-    { minGems: 0,     icon: '🪨', name: '勉強の原石',       glow: 'rgba(148, 163, 184, 0.35)', isLegend: false },
-    { minGems: 1000,  icon: '🔮', name: '輝くサファイア',   glow: 'rgba(56, 189, 248, 0.55)',  isLegend: false },
+    { minGems: 0,     icon: '🪨', name: '勉強の原石',         glow: 'rgba(148, 163, 184, 0.35)', isLegend: false },
+    { minGems: 1000,  icon: '🔮', name: '輝くサファイア',     glow: 'rgba(56, 189, 248, 0.55)',  isLegend: false },
     { minGems: 5000,  icon: '💎', name: '純白のダイヤモンド', glow: 'rgba(125, 211, 252, 0.75)', isLegend: false },
-    { minGems: 20000, icon: '👑', name: '伝説の王冠',       glow: 'rgba(250, 204, 21, 0.75)',  isLegend: true }
+    { minGems: 20000, icon: '👑', name: '伝説の王冠',         glow: 'rgba(250, 204, 21, 0.75)',  isLegend: true }
   ];
 
   let totalStudiedMins = 0;
@@ -312,6 +325,66 @@ document.addEventListener('DOMContentLoaded', () => {
   let intervalId = null;
   let isPaused = false;
   let toastTimer = null;
+
+  // --- 紙吹雪（コンフェッティ）アニメーション ---
+  const confettiCanvas = document.getElementById('confetti-canvas');
+  const ctx = confettiCanvas.getContext('2d');
+  let confettiParticles = [];
+  let confettiAnimId = null;
+
+  function launchConfetti() {
+    confettiCanvas.width = window.innerWidth;
+    confettiCanvas.height = window.innerHeight;
+
+    const colors = ['#38bdf8', '#fbbf24', '#f472b6', '#34d399', '#a78bfa', '#ffffff'];
+    confettiParticles = [];
+
+    for (let i = 0; i < 85; i++) {
+      confettiParticles.push({
+        x: Math.random() * confettiCanvas.width,
+        y: Math.random() * -confettiCanvas.height * 0.6 - 10,
+        w: Math.random() * 9 + 5,
+        h: Math.random() * 5 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vx: (Math.random() - 0.5) * 3.5,
+        vy: Math.random() * 3.2 + 2.5,
+        angle: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 0.16
+      });
+    }
+
+    if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+
+    function animate() {
+      ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      let activeCount = 0;
+
+      confettiParticles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.angle += p.spin;
+
+        if (p.y < confettiCanvas.height + 20) {
+          activeCount++;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.angle);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        }
+      });
+
+      if (activeCount > 0) {
+        confettiAnimId = requestAnimationFrame(animate);
+      } else {
+        ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        confettiAnimId = null;
+      }
+    }
+
+    animate();
+  }
 
   function getRankIndex(gems) {
     let idx = 0;
@@ -469,6 +542,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     clearTimeout(toastTimer);
     if (isRankUp) {
+      launchConfetti();
       gemIconEl.classList.remove('evolve');
       void gemIconEl.offsetWidth;
       gemIconEl.classList.add('evolve');
