@@ -265,7 +265,7 @@
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 12px;
+      gap: 16px;
     }
     .sub-link {
       background: transparent;
@@ -275,9 +275,6 @@
       cursor: pointer;
       text-decoration: underline;
       padding: 4px;
-    }
-    .sub-link.debug {
-      color: #0ac8b9;
     }
     .sub-link.danger {
       color: #94a3b8;
@@ -329,7 +326,6 @@
   <div id="toast" class="toast"></div>
   <div class="footer-links">
     <button type="button" id="btn-test-notify" class="sub-link">🔔 音・バイブ確認</button>
-    <button type="button" id="btn-debug-rank" class="sub-link debug">🧪 次の昇格へ(デバッグ)</button>
     <button type="button" id="btn-reset-gems" class="sub-link danger">🗑️ リセット</button>
   </div>
 </div>
@@ -366,42 +362,36 @@ document.addEventListener('DOMContentLoaded', () => {
       gemTop: '#fef08a', gemMid: '#eab308', gemBot: '#713f12'
     },
     {
-      // プラチナ：白銀×アイスブルー＋単翼＋ひし形コア（高明度でクールな印象）
       name: 'プラチナ', startLP: 1600, hasDiv: true, apex: false, wingLevel: 1, gemShape: 'diamond',
       glow: 'rgba(186, 230, 253, 0.85)',
       frameLight: '#f8fafc', frameDark: '#64748b', stroke: '#e0f2fe',
       gemTop: '#ffffff', gemMid: '#7dd3fc', gemBot: '#0284c7'
     },
     {
-      // エメラルド：黄金縁取り＋濃緑＋二段翼＋八角形エメラルドカット（形状・色ともに差別化）
       name: 'エメラルド', startLP: 2000, hasDiv: true, apex: false, wingLevel: 2, gemShape: 'octagon',
       glow: 'rgba(16, 185, 129, 0.85)',
       frameLight: '#fbbf24', frameDark: '#065f46', stroke: '#fde047',
       gemTop: '#6ee7b7', gemMid: '#059669', gemBot: '#022c22'
     },
     {
-      // ダイヤモンド：ディープブルー×クリスタル＋二段翼＋ひし形コア
       name: 'ダイヤモンド', startLP: 2400, hasDiv: true, apex: false, wingLevel: 2, gemShape: 'diamond',
       glow: 'rgba(56, 189, 248, 0.9)',
       frameLight: '#38bdf8', frameDark: '#1e3a8a', stroke: '#bae6fd',
       gemTop: '#e0f2fe', gemMid: '#2563eb', gemBot: '#172554'
     },
     {
-      // マスター：パープル＋王冠クレスト
       name: 'マスター', startLP: 2800, hasDiv: false, apex: true, wingLevel: 3, gemShape: 'octagon',
       glow: 'rgba(192, 132, 252, 0.9)',
       frameLight: '#d8b4fe', frameDark: '#6b21a8', stroke: '#f3e8ff',
       gemTop: '#f3e8ff', gemMid: '#9333ea', gemBot: '#3b0764'
     },
     {
-      // グランドマスター：真紅＋王冠クレスト
       name: 'グランドマスター', startLP: 4000, hasDiv: false, apex: true, wingLevel: 3, gemShape: 'diamond',
       glow: 'rgba(244, 63, 94, 0.92)',
       frameLight: '#fda4af', frameDark: '#9f1239', stroke: '#ffe4e6',
       gemTop: '#fecdd3', gemMid: '#e11d48', gemBot: '#4c0519'
     },
     {
-      // チャレンジャー：黄金王冠＋ハローリング＋シアンコア
       name: 'チャレンジャー', startLP: 6000, hasDiv: false, apex: true, wingLevel: 4, gemShape: 'octagon',
       glow: 'rgba(253, 224, 71, 0.98)',
       frameLight: '#fde047', frameDark: '#b45309', stroke: '#fef9c3',
@@ -413,16 +403,13 @@ document.addEventListener('DOMContentLoaded', () => {
   function buildEmblemSVG(tier, idx) {
     const uid = `t${idx}`;
 
-    // 翼＆王冠パーツ（ティアに応じて段階的に豪華になる）
     let wings = '';
     if (tier.wingLevel === 1) {
-      // 単翼（プラチナ）
       wings = `
         <polygon points="30,44 8,32 20,56 30,58" fill="url(#frame-${uid})" stroke="${tier.stroke}" stroke-width="1.4"/>
         <polygon points="90,44 112,32 100,56 90,58" fill="url(#frame-${uid})" stroke="${tier.stroke}" stroke-width="1.4"/>
       `;
     } else if (tier.wingLevel === 2) {
-      // 二段翼（エメラルド・ダイヤモンド）
       wings = `
         <polygon points="32,38 6,24 16,48 29,52" fill="url(#frame-${uid})" stroke="${tier.stroke}" stroke-width="1.4"/>
         <polygon points="28,54 10,56 22,72 34,68" fill="url(#frame-${uid})" stroke="${tier.stroke}" stroke-width="1.3"/>
@@ -430,7 +417,6 @@ document.addEventListener('DOMContentLoaded', () => {
         <polygon points="92,54 110,56 98,72 86,68" fill="url(#frame-${uid})" stroke="${tier.stroke}" stroke-width="1.3"/>
       `;
     } else if (tier.wingLevel >= 3) {
-      // 二段翼＋王冠クレスト（マスター以上）
       wings = `
         <polygon points="32,38 4,22 14,48 28,52" fill="url(#frame-${uid})" stroke="${tier.stroke}" stroke-width="1.5"/>
         <polygon points="28,54 10,56 22,72 34,68" fill="url(#frame-${uid})" stroke="${tier.stroke}" stroke-width="1.3"/>
@@ -440,7 +426,6 @@ document.addEventListener('DOMContentLoaded', () => {
       `;
     }
 
-    // 中央宝石コアの形状（ひし形 vs 八角形エメラルドカット）
     let gemCore = '';
     if (tier.gemShape === 'octagon') {
       gemCore = `
@@ -712,21 +697,6 @@ document.addEventListener('DOMContentLoaded', () => {
     clearTimeout(toastTimer);
     toastEl.textContent = '🔔 終了音とバイブを再生しました';
     toastTimer = setTimeout(() => { toastEl.textContent = ''; }, 2500);
-  });
-
-  // --- デバッグ用：次の昇格（ディビジョン or ティア）へ進める ---
-  document.getElementById('btn-debug-rank').addEventListener('click', () => {
-    const currentLP = totalStudiedMins * LP_RATE;
-    const state = getRankState(currentLP);
-
-    if (!state.nextStepLP) {
-      rewardGems(100);
-      return;
-    }
-
-    const neededLP = state.nextStepLP - currentLP;
-    const neededMins = Math.ceil(neededLP / LP_RATE);
-    rewardGems(neededMins);
   });
 
   // --- リセット（確認つき） ---
